@@ -4390,10 +4390,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Attendance View Toggles inside Attendance Report Tab
     const btnAttViewAll = document.getElementById('btn-att-view-all');
     const btnAttViewPresent = document.getElementById('btn-att-view-present');
+    const btnAttViewSessions = document.getElementById('btn-att-view-sessions');
     const btnAttViewConsolidated = document.getElementById('btn-att-view-consolidated');
     const attPrintArea = document.getElementById('attendance-print-area');
     const attPresentArea = document.getElementById('attendance-present-area');
+    const attSessionsArea = document.getElementById('attendance-sessions-area');
     const attConsArea = document.getElementById('attendance-consolidated-area');
+    let currentAttendanceViewMode = 'all';
 
     function setActiveAttPreset(activeBtnId) {
         ['btn-att-preset-today', 'btn-att-preset-yesterday', 'btn-att-preset-month', 'btn-att-preset-last-month', 'btn-att-toggle-custom'].forEach(id => {
@@ -4423,38 +4426,52 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isRange) {
             if (dailyKpi) dailyKpi.style.display = 'none';
             if (consKpi) consKpi.style.display = 'grid';
-            if (statusGrp) statusGrp.style.display = 'none';
+            if (statusGrp) statusGrp.style.display = currentAttendanceViewMode === 'sessions' ? 'block' : 'none';
             if (markAllBtn) markAllBtn.style.display = 'none';
             if (collapseBtn) collapseBtn.style.display = 'none';
         } else {
             if (dailyKpi) dailyKpi.style.display = 'grid';
             if (consKpi) consKpi.style.display = 'none';
             if (statusGrp) statusGrp.style.display = 'block';
-            if (markAllBtn) markAllBtn.style.display = '';
-            if (collapseBtn) collapseBtn.style.display = '';
+            if (markAllBtn) markAllBtn.style.display = (currentAttendanceViewMode === 'all') ? '' : 'none';
+            if (collapseBtn) collapseBtn.style.display = (currentAttendanceViewMode === 'all') ? '' : 'none';
         }
     }
 
     function switchAttendanceView(mode) {
+        currentAttendanceViewMode = mode;
         const isRange = document.getElementById('att-start-date-group')?.style.display !== 'none';
 
-        if (mode === 'consolidated') {
+        // Reset view button classes
+        [btnAttViewAll, btnAttViewPresent, btnAttViewSessions, btnAttViewConsolidated].forEach(btn => {
+            if (btn) {
+                btn.className = 'btn-secondary';
+                btn.style.fontWeight = '600';
+            }
+        });
+
+        // Hide all areas
+        if (attPrintArea) attPrintArea.style.display = 'none';
+        if (attPresentArea) attPresentArea.style.display = 'none';
+        if (attSessionsArea) attSessionsArea.style.display = 'none';
+        if (attConsArea) attConsArea.style.display = 'none';
+
+        if (mode === 'sessions') {
+            if (btnAttViewSessions) {
+                btnAttViewSessions.className = 'btn-primary';
+                btnAttViewSessions.style.fontWeight = '700';
+            }
+            if (attSessionsArea) attSessionsArea.style.display = 'block';
+            setAttendanceRangeMode(isRange);
+            const statusGrp = document.getElementById('att-status-filter-group');
+            if (statusGrp) statusGrp.style.display = 'block';
+            fetchAttendanceSessionsData();
+        } else if (mode === 'consolidated') {
             if (btnAttViewConsolidated) {
                 btnAttViewConsolidated.className = 'btn-primary';
                 btnAttViewConsolidated.style.fontWeight = '700';
             }
-            if (btnAttViewAll) {
-                btnAttViewAll.className = 'btn-secondary';
-                btnAttViewAll.style.fontWeight = '600';
-            }
-            if (btnAttViewPresent) {
-                btnAttViewPresent.className = 'btn-secondary';
-                btnAttViewPresent.style.fontWeight = '600';
-            }
             if (attConsArea) attConsArea.style.display = 'block';
-            if (attPrintArea) attPrintArea.style.display = 'none';
-            if (attPresentArea) attPresentArea.style.display = 'none';
-
             if (isRange) setAttendanceRangeMode(true);
             fetchConsolidatedAttendanceData();
         } else if (mode === 'present') {
@@ -4462,17 +4479,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btnAttViewPresent.className = 'btn-primary';
                 btnAttViewPresent.style.fontWeight = '700';
             }
-            if (btnAttViewAll) {
-                btnAttViewAll.className = 'btn-secondary';
-                btnAttViewAll.style.fontWeight = '600';
-            }
-            if (btnAttViewConsolidated) {
-                btnAttViewConsolidated.className = 'btn-secondary';
-                btnAttViewConsolidated.style.fontWeight = '600';
-            }
             if (attPresentArea) attPresentArea.style.display = 'block';
-            if (attPrintArea) attPrintArea.style.display = 'none';
-            if (attConsArea) attConsArea.style.display = 'none';
             setAttendanceRangeMode(false);
         } else {
             // mode === 'all'
@@ -4480,23 +4487,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 btnAttViewAll.className = 'btn-primary';
                 btnAttViewAll.style.fontWeight = '700';
             }
-            if (btnAttViewPresent) {
-                btnAttViewPresent.className = 'btn-secondary';
-                btnAttViewPresent.style.fontWeight = '600';
-            }
-            if (btnAttViewConsolidated) {
-                btnAttViewConsolidated.className = 'btn-secondary';
-                btnAttViewConsolidated.style.fontWeight = '600';
-            }
             if (attPrintArea) attPrintArea.style.display = 'block';
-            if (attPresentArea) attPresentArea.style.display = 'none';
-            if (attConsArea) attConsArea.style.display = 'none';
             setAttendanceRangeMode(false);
         }
     }
 
     btnAttViewAll?.addEventListener('click', () => switchAttendanceView('all'));
     btnAttViewPresent?.addEventListener('click', () => switchAttendanceView('present'));
+    btnAttViewSessions?.addEventListener('click', () => switchAttendanceView('sessions'));
     btnAttViewConsolidated?.addEventListener('click', () => switchAttendanceView('consolidated'));
 
     // Attendance Quick Date Range Presets
@@ -4515,9 +4513,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('att-end-date-group').style.display = 'none';
         setAttendanceRangeMode(false);
         setActiveAttPreset('btn-att-preset-today');
-        fetchAttendanceDailyData();
-        if (attConsArea && attConsArea.style.display !== 'none') {
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else if (currentAttendanceViewMode === 'consolidated') {
             fetchConsolidatedAttendanceData();
+        } else {
+            fetchAttendanceDailyData();
         }
     });
 
@@ -4538,9 +4539,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('att-end-date-group').style.display = 'none';
         setAttendanceRangeMode(false);
         setActiveAttPreset('btn-att-preset-yesterday');
-        fetchAttendanceDailyData();
-        if (attConsArea && attConsArea.style.display !== 'none') {
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else if (currentAttendanceViewMode === 'consolidated') {
             fetchConsolidatedAttendanceData();
+        } else {
+            fetchAttendanceDailyData();
         }
     });
 
@@ -4562,7 +4566,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('att-end-date-group').style.display = 'block';
         setAttendanceRangeMode(true);
         setActiveAttPreset('btn-att-preset-month');
-        switchAttendanceView('consolidated');
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else {
+            switchAttendanceView('consolidated');
+        }
     });
 
     document.getElementById('btn-att-preset-last-month')?.addEventListener('click', () => {
@@ -4585,7 +4593,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('att-end-date-group').style.display = 'block';
         setAttendanceRangeMode(true);
         setActiveAttPreset('btn-att-preset-last-month');
-        switchAttendanceView('consolidated');
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else {
+            switchAttendanceView('consolidated');
+        }
     });
 
     document.getElementById('btn-att-toggle-custom')?.addEventListener('click', () => {
@@ -4609,14 +4621,22 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             setActiveAttPreset('btn-att-toggle-custom');
             setAttendanceRangeMode(true);
-            switchAttendanceView('consolidated');
+            if (currentAttendanceViewMode === 'sessions') {
+                fetchAttendanceSessionsData();
+            } else {
+                switchAttendanceView('consolidated');
+            }
         } else {
             startGrp.style.display = 'none';
             endGrp.style.display = 'none';
             singleGrp.style.display = 'block';
             setActiveAttPreset('btn-att-preset-today');
             setAttendanceRangeMode(false);
-            fetchAttendanceDailyData();
+            if (currentAttendanceViewMode === 'sessions') {
+                fetchAttendanceSessionsData();
+            } else {
+                fetchAttendanceDailyData();
+            }
         }
     });
 
@@ -4627,51 +4647,54 @@ document.addEventListener('DOMContentLoaded', () => {
         const endDate = document.getElementById('attendance-end-date');
         if (startDate) startDate.value = currentAttendanceDate;
         if (endDate) endDate.value = currentAttendanceDate;
-        fetchAttendanceDailyData();
-        if (attConsArea && attConsArea.style.display !== 'none') {
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else if (attConsArea && attConsArea.style.display !== 'none') {
             fetchConsolidatedAttendanceData();
+        } else {
+            fetchAttendanceDailyData();
         }
     });
 
     document.getElementById('attendance-start-date')?.addEventListener('change', () => {
         setActiveAttPreset('btn-att-toggle-custom');
-        fetchConsolidatedAttendanceData();
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else {
+            fetchConsolidatedAttendanceData();
+        }
     });
     document.getElementById('attendance-end-date')?.addEventListener('change', () => {
         setActiveAttPreset('btn-att-toggle-custom');
-        fetchConsolidatedAttendanceData();
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else {
+            fetchConsolidatedAttendanceData();
+        }
     });
 
-    document.getElementById('att-child-select')?.addEventListener('change', () => {
-        if (attConsArea && attConsArea.style.display !== 'none') {
-            fetchConsolidatedAttendanceData();
-        } else {
-            renderAttendanceList();
-        }
-    });
-    document.getElementById('att-therapist-select')?.addEventListener('change', () => {
-        if (attConsArea && attConsArea.style.display !== 'none') {
-            fetchConsolidatedAttendanceData();
-        } else {
-            renderAttendanceList();
-        }
-    });
-    document.getElementById('att-age-filter')?.addEventListener('change', () => {
-        if (attConsArea && attConsArea.style.display !== 'none') {
-            fetchConsolidatedAttendanceData();
-        } else {
-            renderAttendanceList();
-        }
+    ['att-child-select', 'att-therapist-select', 'att-age-filter', 'att-status-filter'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', () => {
+            if (attSessionsArea && attSessionsArea.style.display !== 'none') {
+                fetchAttendanceSessionsData();
+            } else if (attConsArea && attConsArea.style.display !== 'none') {
+                fetchConsolidatedAttendanceData();
+            } else {
+                renderAttendanceDailyTable();
+            }
+        });
     });
 
     // Unified Export PDF button
     document.getElementById('btn-export-att-pdf')?.addEventListener('click', () => {
-        if (attConsArea && attConsArea.style.display !== 'none') {
+        if (attSessionsArea && attSessionsArea.style.display !== 'none') {
+            generateSessionWiseAttendancePdf();
+        } else if (attConsArea && attConsArea.style.display !== 'none') {
             generateConsolidatedAttendancePdf();
         } else if (attPresentArea && attPresentArea.style.display !== 'none') {
             generatePresentChildrenRosterPdf();
         } else {
-            generateConsolidatedAttendancePdf();
+            generateSessionWiseAttendancePdf();
         }
     });
 
@@ -4851,6 +4874,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.getElementById('btn-export-att-csv')?.addEventListener('click', () => {
+        if (attSessionsArea && attSessionsArea.style.display !== 'none') {
+            exportSessionWiseAttendanceCsv();
+            return;
+        }
+
         const isConsArea = document.getElementById('attendance-consolidated-area')?.style.display !== 'none';
         if (isConsArea) {
             exportConsolidatedAttendanceCsv();
@@ -4904,8 +4932,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('btn-print-attendance')?.addEventListener('click', () => {
-        const isConsArea = document.getElementById('attendance-consolidated-area')?.style.display !== 'none';
-        if (isConsArea) {
+        if (attSessionsArea && attSessionsArea.style.display !== 'none') {
+            printSessionWiseAttendanceDirect();
+        } else if (document.getElementById('attendance-consolidated-area')?.style.display !== 'none') {
             printConsolidatedAttendanceDirect();
         } else {
             printAttendanceSheetDirect();
@@ -10559,6 +10588,619 @@ async function fetchReports() {
 
         printDocumentHtml(printHtml, 'Consolidated_Attendance');
         showToast('Consolidated attendance report sent to printer!');
+    }
+
+    // ── Session-Wise Attendance Functions (Daily / Date Range) ───────
+    async function fetchAttendanceSessionsData() {
+        const tbody = document.getElementById('att-sessions-table-body');
+        const tfoot = document.getElementById('att-sessions-table-foot');
+        if (!tbody) return;
+
+        const isRangeVisible = document.getElementById('att-start-date-group')?.style.display !== 'none';
+        let startDate = '';
+        let endDate = '';
+        if (isRangeVisible) {
+            startDate = document.getElementById('attendance-start-date')?.value || '';
+            endDate = document.getElementById('attendance-end-date')?.value || '';
+        } else {
+            const singleVal = document.getElementById('attendance-date-picker')?.value || currentAttendanceDate || getLocalTodayDateString();
+            startDate = singleVal;
+            endDate = singleVal;
+        }
+
+        const childId = document.getElementById('att-child-select')?.value || '';
+        const therapistFilter = document.getElementById('att-therapist-select')?.value || '';
+        const ageFilter = document.getElementById('att-age-filter')?.value || 'all';
+        const statusFilter = document.getElementById('att-status-filter')?.value || 'all';
+
+        let periodText = 'All Records';
+        if (startDate && endDate && startDate === endDate) {
+            periodText = formatDisplayDate(startDate);
+        } else if (startDate && endDate) {
+            periodText = `${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)}`;
+        } else if (startDate) {
+            periodText = `From ${formatDisplayDate(startDate)}`;
+        } else if (endDate) {
+            periodText = `Until ${formatDisplayDate(endDate)}`;
+        }
+
+        const periodPill = document.getElementById('att-sessions-period-pill');
+        if (periodPill) periodPill.textContent = periodText;
+
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 25px; color: var(--text-light);">Loading session-wise attendance records...</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
+
+        try {
+            let sessionRows = [];
+
+            if (startDate && endDate && startDate === endDate) {
+                // Single day mode: fetch schedule for full roll call slots
+                const sUrl = `/api/schedules?date=${encodeURIComponent(startDate)}` + ((userRole === 'autism' || userRole === 'asd') ? '&autism=true' : '');
+                const sResp = await fetch(sUrl);
+                const sData = await sResp.json();
+                const cutoffPassed = isScheduleCutoffPassed(startDate);
+
+                if (Array.isArray(sData)) {
+                    sessionRows = sData.map(item => {
+                        const attStatus = item.attendance_status || (cutoffPassed ? 'Absent' : 'Pending');
+                        return {
+                            id: item.attendance_id || item.id,
+                            attendance_id: item.attendance_id,
+                            schedule_id: item.id,
+                            date: item.date || startDate,
+                            child_id: item.child_id,
+                            child_name: item.child_name || 'Child',
+                            child_admission_no: item.child_admission_no || '-',
+                            child_dob: item.child_dob,
+                            child_age: item.child_age,
+                            child_is_autism: item.child_is_autism,
+                            time_slot: item.time_slot || '-',
+                            therapy_type: item.therapy_type || '-',
+                            sub_therapy: item.sub_therapy || '-',
+                            therapist_name: item.therapist_name || '-',
+                            status: attStatus
+                        };
+                    });
+                }
+            } else {
+                // Multi-day date range mode: fetch all attendance report records
+                let query = [];
+                if (startDate) query.push('start_date=' + encodeURIComponent(startDate));
+                if (endDate) query.push('end_date=' + encodeURIComponent(endDate));
+                if (childId) query.push('child_id=' + encodeURIComponent(childId));
+                if (userRole === 'autism' || userRole === 'asd') query.push('autism=true');
+
+                const url = '/api/reports/attendance' + (query.length ? '?' + query.join('&') : '');
+                const resp = await fetch(url);
+                const data = await resp.json();
+
+                if (Array.isArray(data)) {
+                    sessionRows = data.map(item => ({
+                        id: item.id,
+                        attendance_id: item.id,
+                        date: item.date,
+                        child_id: item.child_id,
+                        child_name: item.child_name || 'Child',
+                        child_admission_no: item.child_admission_no || '-',
+                        child_dob: item.child_dob,
+                        child_age: item.child_age,
+                        child_is_autism: item.child_is_autism,
+                        time_slot: item.time_slot || '-',
+                        therapy_type: item.therapy_type || '-',
+                        sub_therapy: item.sub_therapy || '-',
+                        therapist_name: item.therapist_name || '-',
+                        status: item.status || 'Present'
+                    }));
+                }
+            }
+
+            // Client-side filtering
+            let filtered = sessionRows.filter(row => {
+                if (childId && String(row.child_id) !== String(childId)) return false;
+                if (therapistFilter && row.therapist_name !== therapistFilter) return false;
+                if (!matchesAgeFilter(row, ageFilter)) return false;
+                if (statusFilter !== 'all' && row.status !== statusFilter) return false;
+                return true;
+            });
+
+            // Sort: date DESC, time_slot ASC, child_name ASC
+            filtered.sort((a, b) => {
+                if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
+                if (a.time_slot !== b.time_slot) return (a.time_slot || '').localeCompare(b.time_slot || '');
+                return (a.child_name || '').localeCompare(b.child_name || '');
+            });
+
+            // Calculate KPIs
+            const totalSess = filtered.length;
+            const presSess = filtered.filter(s => s.status === 'Present').length;
+            const absSess = filtered.filter(s => s.status === 'Absent').length;
+            const pendSess = filtered.filter(s => s.status === 'Pending').length;
+            const attRate = totalSess > 0 ? Math.round((presSess / totalSess) * 100) : 0;
+
+            const kpiTotal = document.getElementById('att-sess-kpi-total');
+            const kpiPres = document.getElementById('att-sess-kpi-present');
+            const kpiAbs = document.getElementById('att-sess-kpi-absent');
+            const kpiPend = document.getElementById('att-sess-kpi-pending');
+            const kpiRate = document.getElementById('att-sess-kpi-rate');
+
+            if (kpiTotal) kpiTotal.textContent = totalSess;
+            if (kpiPres) kpiPres.textContent = presSess;
+            if (kpiAbs) kpiAbs.textContent = absSess;
+            if (kpiPend) kpiPend.textContent = pendSess;
+            if (kpiRate) kpiRate.textContent = `${attRate}%`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 30px; color: #64748b;">No session-wise attendance records match the selected date and filters.</td></tr>';
+                window.currentSessionWiseAttendanceData = {
+                    rows: [],
+                    totalSessions: 0,
+                    presentSessions: 0,
+                    absentSessions: 0,
+                    pendingSessions: 0,
+                    overallRate: 0,
+                    startDate,
+                    endDate,
+                    period: periodText
+                };
+                return;
+            }
+
+            let rowsHtml = '';
+            filtered.forEach((row, idx) => {
+                let catBadge = '<span style="background:#fef3c7; color:#92400e; font-weight:700; padding:2px 7px; border-radius:4px; font-size:0.75rem;">8+ (TH)</span>';
+                if (row.child_is_autism) {
+                    catBadge = '<span style="background:#f3e8ff; color:#6b21a8; font-weight:700; padding:2px 7px; border-radius:4px; font-size:0.75rem;">Autism</span>';
+                } else if (row.child_age !== null && row.child_age < 8) {
+                    catBadge = '<span style="background:#eff6ff; color:#1e40af; font-weight:700; padding:2px 7px; border-radius:4px; font-size:0.75rem;">Under 8</span>';
+                }
+
+                const admBadge = (row.child_admission_no && row.child_admission_no !== '-')
+                    ? `<span style="display:inline-block; font-size:0.76rem; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px; font-weight:700;">${escapeHtmlSafe(row.child_admission_no)}</span>`
+                    : '<span style="color:#94a3b8;">—</span>';
+
+                let statusBadge = '';
+                if (row.status === 'Present') {
+                    statusBadge = '<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:700; padding:2px 8px; border-radius:10px; font-size:0.78rem;">🟢 Present</span>';
+                } else if (row.status === 'Absent') {
+                    statusBadge = '<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-weight:700; padding:2px 8px; border-radius:10px; font-size:0.78rem;">🔴 Absent</span>';
+                } else {
+                    statusBadge = '<span style="background:#fef9c3; color:#854d0e; border:1px solid #fde047; font-weight:700; padding:2px 8px; border-radius:10px; font-size:0.78rem;">🟡 Pending</span>';
+                }
+
+                rowsHtml += `
+                    <tr style="border-bottom: 1px solid #e2e8f0; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+                        <td style="text-align: center; font-weight: 600; color: #64748b; padding: 8px 6px;">${idx + 1}</td>
+                        <td style="text-align: center; font-weight: 600; color: #1e293b; padding: 8px 8px; white-space: nowrap;">${formatDisplayDate(row.date)}</td>
+                        <td style="padding: 8px 8px;">${admBadge}</td>
+                        <td style="padding: 8px 10px;">
+                            <strong style="color: #1e293b; font-size: 0.92rem;">${escapeHtmlSafe(row.child_name)}</strong>
+                            ${row.child_age ? `<span style="color: #64748b; font-size: 0.78rem; margin-left: 4px;">(${row.child_age}y)</span>` : ''}
+                        </td>
+                        <td style="padding: 8px 8px;">${catBadge}</td>
+                        <td style="text-align: center; font-weight: 600; color: #475569; padding: 8px 8px; white-space: nowrap; font-size: 0.85rem;">${escapeHtmlSafe(row.time_slot)}</td>
+                        <td style="padding: 8px 10px; color: #0369a1; font-weight: 600; font-size: 0.88rem;">${escapeHtmlSafe(row.therapy_type)}</td>
+                        <td style="padding: 8px 10px; color: #64748b; font-size: 0.85rem;">${escapeHtmlSafe(row.sub_therapy)}</td>
+                        <td style="padding: 8px 10px; color: #334155; font-size: 0.88rem;">${escapeHtmlSafe(row.therapist_name)}</td>
+                        <td style="text-align: center; padding: 8px 8px;">${statusBadge}</td>
+                        <td style="text-align: center; padding: 8px 6px; white-space: nowrap;">
+                            <select class="att-sess-status-select" 
+                                data-att-id="${row.attendance_id || row.id || ''}" 
+                                data-child-id="${row.child_id}" 
+                                data-child-name="${escapeHtmlSafe(row.child_name)}" 
+                                data-date="${row.date}" 
+                                data-slot="${escapeHtmlSafe(row.time_slot)}" 
+                                data-type="${escapeHtmlSafe(row.therapy_type)}" 
+                                data-therapist="${escapeHtmlSafe(row.therapist_name)}"
+                                style="padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #fff;">
+                                <option value="Present" ${row.status === 'Present' ? 'selected' : ''}>Present</option>
+                                <option value="Absent" ${row.status === 'Absent' ? 'selected' : ''}>Absent</option>
+                                <option value="Pending" ${row.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rowsHtml;
+
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr style="border-top: 2px solid #94a3b8; background: #f1f5f9; font-weight: 800; font-size: 0.88rem;">
+                        <td colspan="5" style="text-align: right; padding: 10px 12px; color: #334155;">TOTALS:</td>
+                        <td style="text-align: center; padding: 10px 8px; color: #1e3a8a;">${totalSess} Sessions</td>
+                        <td colspan="3" style="padding: 10px 10px; color: #475569;">
+                            <span style="color: #166534;">Present: <strong>${presSess}</strong></span> &nbsp;|&nbsp; 
+                            <span style="color: #dc2626;">Absent: <strong>${absSess}</strong></span> &nbsp;|&nbsp; 
+                            <span style="color: #d97706;">Pending: <strong>${pendSess}</strong></span>
+                        </td>
+                        <td style="text-align: center; padding: 10px 8px; color: #0284c7;">${attRate}%</td>
+                        <td></td>
+                    </tr>
+                `;
+            }
+
+            window.currentSessionWiseAttendanceData = {
+                rows: filtered,
+                totalSessions: totalSess,
+                presentSessions: presSess,
+                absentSessions: absSess,
+                pendingSessions: pendSess,
+                overallRate: attRate,
+                startDate: startDate,
+                endDate: endDate,
+                period: periodText
+            };
+
+            // Attach inline status change listeners
+            tbody.querySelectorAll('.att-sess-status-select').forEach(select => {
+                select.addEventListener('change', async (e) => {
+                    const newStatus = e.target.value;
+                    const cId = e.target.dataset.childId;
+                    const cName = e.target.dataset.childName;
+                    const sDate = e.target.dataset.date;
+                    const sSlot = e.target.dataset.slot;
+                    const sType = e.target.dataset.type;
+                    const sTherapist = e.target.dataset.therapist;
+                    const attId = e.target.dataset.attId;
+
+                    try {
+                        let ok = false;
+                        if (attId && !attId.includes('undefined') && attId !== '') {
+                            const putResp = await fetch(`/api/reports/attendance/${attId}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: newStatus })
+                            });
+                            if (putResp.ok) ok = true;
+                        }
+                        
+                        if (!ok) {
+                            const postResp = await fetch('/api/schedules/mark-attendance', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    child_id: cId,
+                                    date: sDate,
+                                    time_slot: sSlot,
+                                    therapy_type: sType,
+                                    therapist_name: sTherapist,
+                                    status: newStatus
+                                })
+                            });
+                            if (postResp.ok) ok = true;
+                        }
+
+                        if (ok) {
+                            showToast(`✓ Attendance updated for ${cName} (${newStatus})`);
+                            fetchAttendanceSessionsData();
+                        } else {
+                            showToast('Failed to update status', true);
+                        }
+                    } catch (err) {
+                        showToast('Network error while updating status', true);
+                    }
+                });
+            });
+
+        } catch (err) {
+            console.error('Error fetching session-wise attendance:', err);
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--danger); padding: 25px;">Failed to load session-wise attendance records.</td></tr>';
+        }
+    }
+
+    function generateSessionWiseAttendancePdf() {
+        const data = window.currentSessionWiseAttendanceData;
+        if (!data || !data.rows || data.rows.length === 0) {
+            showToast('No session-wise attendance records available to export.', true);
+            return;
+        }
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+            showToast('PDF generator library is still loading, please retry in a moment', true);
+            return;
+        }
+
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'landscape',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            const pageWidth = doc.internal.pageSize.getWidth(); // 297mm
+            const pageHeight = doc.internal.pageSize.getHeight(); // 210mm
+            const margin = 12;
+
+            // Center Header
+            doc.setFillColor(30, 58, 138); // #1e3a8a
+            doc.rect(0, 0, pageWidth, 22, 'F');
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(13);
+            doc.setTextColor(255, 255, 255);
+            doc.text('CHILD DEVELOPMENT & EARLY INTERVENTION CENTRE', pageWidth / 2, 9, { align: 'center' });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(219, 234, 254);
+            doc.text('DETAILED SESSION-WISE ATTENDANCE REPORT', pageWidth / 2, 16, { align: 'center' });
+
+            // Meta row
+            doc.setFontSize(8);
+            doc.setTextColor(71, 85, 105);
+            doc.text(`Period: ${data.period}`, margin, 28);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - margin, 28, { align: 'right' });
+
+            // KPI Cards row
+            const kpiY = 32;
+            const cardW = (pageWidth - (margin * 2) - (4 * 4)) / 5;
+            const cardH = 12;
+            const kpis = [
+                { label: 'TOTAL SESSIONS', val: String(data.totalSessions), color: [30, 58, 138] },
+                { label: 'PRESENT SESSIONS', val: String(data.presentSessions), color: [22, 101, 52] },
+                { label: 'ABSENT SESSIONS', val: String(data.absentSessions), color: [185, 28, 28] },
+                { label: 'PENDING SESSIONS', val: String(data.pendingSessions), color: [180, 83, 9] },
+                { label: 'ATTENDANCE RATE', val: `${data.overallRate}%`, color: [2, 132, 199] }
+            ];
+
+            kpis.forEach((k, i) => {
+                const x = margin + i * (cardW + 4);
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(203, 213, 225);
+                doc.roundedRect(x, kpiY, cardW, cardH, 2, 2, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6);
+                doc.setTextColor(100, 116, 139);
+                doc.text(k.label, x + cardW / 2, kpiY + 4, { align: 'center' });
+
+                doc.setFontSize(9);
+                doc.setTextColor(k.color[0], k.color[1], k.color[2]);
+                doc.text(k.val, x + cardW / 2, kpiY + 9.5, { align: 'center' });
+            });
+
+            // Table headers and body
+            const headers = [['#', 'Date', 'Adm No', 'Child Name', 'Category', 'Time Slot', 'Therapy', 'Sub-Therapy', 'Therapist', 'Status']];
+            const tableBody = data.rows.map((r, idx) => {
+                let cat = '8+ (TH)';
+                if (r.child_is_autism) cat = 'Autism (ASD)';
+                else if (r.child_age !== null && r.child_age < 8) cat = 'Under 8 (EIC)';
+                return [
+                    String(idx + 1),
+                    formatDisplayDate(r.date),
+                    r.child_admission_no || '-',
+                    r.child_name || '-',
+                    cat,
+                    r.time_slot || '-',
+                    r.therapy_type || '-',
+                    r.sub_therapy || '-',
+                    r.therapist_name || '-',
+                    r.status || 'Present'
+                ];
+            });
+
+            doc.autoTable({
+                startY: 48,
+                head: headers,
+                body: tableBody,
+                margin: { left: margin, right: margin, bottom: 25 },
+                theme: 'grid',
+                styles: {
+                    fontSize: 7.5,
+                    cellPadding: 2,
+                    overflow: 'linebreak',
+                    textColor: [30, 41, 59]
+                },
+                headStyles: {
+                    fillColor: [30, 58, 138],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 10 },
+                    1: { halign: 'center', cellWidth: 22 },
+                    2: { halign: 'center', cellWidth: 22 },
+                    3: { halign: 'left', cellWidth: 42, fontStyle: 'bold' },
+                    4: { halign: 'left', cellWidth: 25 },
+                    5: { halign: 'center', cellWidth: 25 },
+                    6: { halign: 'left', cellWidth: 35 },
+                    7: { halign: 'left', cellWidth: 30 },
+                    8: { halign: 'left', cellWidth: 35 },
+                    9: { halign: 'center', cellWidth: 22 }
+                },
+                didParseCell: (hookData) => {
+                    if (hookData.section === 'body' && hookData.column.index === 9) {
+                        const val = hookData.cell.raw;
+                        if (val === 'Present') {
+                            hookData.cell.styles.textColor = [22, 101, 52];
+                            hookData.cell.styles.fontStyle = 'bold';
+                        } else if (val === 'Absent') {
+                            hookData.cell.styles.textColor = [185, 28, 28];
+                            hookData.cell.styles.fontStyle = 'bold';
+                        } else {
+                            hookData.cell.styles.textColor = [180, 83, 9];
+                        }
+                    }
+                },
+                didDrawPage: (pageData) => {
+                    doc.setFontSize(7);
+                    doc.setTextColor(148, 163, 184);
+                    doc.text(`Page ${pageData.pageNumber}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
+                    doc.text('Child Development & Early Intervention Centre — Session-Wise Attendance', margin, pageHeight - 6);
+                }
+            });
+
+            // Signatures block
+            let sigY = doc.lastAutoTable.finalY + 10;
+            if (sigY + 22 > pageHeight - 8) {
+                doc.addPage();
+                sigY = 16;
+            }
+
+            const sigLineWidth = 60;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+
+            doc.text('Prepared By:', margin, sigY);
+            doc.setDrawColor(148, 163, 184);
+            doc.setLineWidth(0.3);
+            doc.line(margin, sigY + 8, margin + sigLineWidth, sigY + 8);
+            doc.text('Clinical Administrator / Staff', margin, sigY + 12);
+
+            const rightSigX = pageWidth - margin - sigLineWidth;
+            doc.text('Authorized Signatory:', rightSigX, sigY);
+            doc.line(rightSigX, sigY + 8, pageWidth - margin, sigY + 8);
+            doc.text('Centre In-charge / Director', rightSigX, sigY + 12);
+
+            const filename = `Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            saveAndOpenPdf(doc, filename);
+            showToast('Session-wise Attendance PDF opened & downloaded!');
+        } catch (err) {
+            console.error('Session-wise PDF error:', err);
+            showToast('Error generating Session-wise Attendance PDF', true);
+        }
+    }
+
+    function exportSessionWiseAttendanceCsv() {
+        const data = window.currentSessionWiseAttendanceData;
+        if (!data || !data.rows || data.rows.length === 0) {
+            showToast('No session-wise attendance records to export', true);
+            return;
+        }
+
+        let csv = '\uFEFF#,Date,Admission No,Child Name,Category,Time Slot,Therapy,Sub-Therapy,Therapist,Status\n';
+        data.rows.forEach((r, idx) => {
+            let cat = '8+ (TH)';
+            if (r.child_is_autism) cat = 'Autism (ASD)';
+            else if (r.child_age !== null && r.child_age < 8) cat = 'Under 8 (EIC)';
+
+            csv += `${idx + 1},"${r.date || ''}","${(r.child_admission_no || '').replace(/"/g, '""')}","${(r.child_name || '').replace(/"/g, '""')}","${cat}","${(r.time_slot || '').replace(/"/g, '""')}","${(r.therapy_type || '').replace(/"/g, '""')}","${(r.sub_therapy || '').replace(/"/g, '""')}","${(r.therapist_name || '').replace(/"/g, '""')}","${r.status || 'Present'}"\n`;
+        });
+
+        csv += `,"","TOTAL SESSIONS: ${data.totalSessions}","Present: ${data.presentSessions}","Absent: ${data.absentSessions}","Pending: ${data.pendingSessions}","Attendance Rate: ${data.overallRate}%","","","VERIFIED"\n`;
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `CORC_Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast('Session-wise Attendance CSV exported!');
+    }
+
+    function printSessionWiseAttendanceDirect() {
+        const data = window.currentSessionWiseAttendanceData;
+        if (!data || !data.rows || data.rows.length === 0) {
+            showToast('No session-wise attendance records to print.', true);
+            return;
+        }
+
+        const rowsHtml = data.rows.map((r, idx) => `
+            <tr style="border-bottom: 1px solid #e2e8f0; ${idx % 2 === 1 ? 'background: #f8fafc;' : ''}">
+                <td style="text-align: center; padding: 5px 4px; font-weight: 600; color: #64748b;">${idx + 1}</td>
+                <td style="text-align: center; padding: 5px 6px; white-space: nowrap;">${formatDisplayDate(r.date)}</td>
+                <td style="text-align: center; padding: 5px 6px; font-weight: 700; color: #1e40af;">${escapeHtmlSafe(r.child_admission_no || '-')}</td>
+                <td style="padding: 5px 8px; font-weight: 600; color: #1e293b;">${escapeHtmlSafe(r.child_name || '-')}</td>
+                <td style="text-align: center; padding: 5px 6px; white-space: nowrap;">${escapeHtmlSafe(r.time_slot || '-')}</td>
+                <td style="padding: 5px 8px; color: #0369a1; font-weight: 600;">${escapeHtmlSafe(r.therapy_type || '-')}</td>
+                <td style="padding: 5px 8px; color: #64748b;">${escapeHtmlSafe(r.sub_therapy || '-')}</td>
+                <td style="padding: 5px 8px;">${escapeHtmlSafe(r.therapist_name || '-')}</td>
+                <td style="text-align: center; padding: 5px 6px; font-weight: 700; color: ${r.status === 'Present' ? '#166534' : (r.status === 'Absent' ? '#dc2626' : '#d97706')};">${escapeHtmlSafe(r.status || 'Present')}</td>
+            </tr>
+        `).join('');
+
+        const printHtml = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>CORC — Session-Wise Attendance Log</title>
+    <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 0; color: #1e293b; }
+        .banner { background: #1e3a8a !important; color: white !important; padding: 12px 16px; border-radius: 6px; margin-bottom: 12px; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .banner h1 { margin: 0 0 3px 0; font-size: 13pt; text-transform: uppercase; font-weight: 800; }
+        .banner h2 { margin: 0; font-size: 9pt; font-weight: 400; opacity: 0.95; }
+        .meta { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 8pt; color: #475569; }
+        .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+        .card { border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 4px; text-align: center; background: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .card-label { font-size: 6pt; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
+        .card-val { font-size: 9.5pt; font-weight: 800; color: #1e3a8a; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+        th { background: #1e3a8a !important; color: #ffffff !important; padding: 6px 5px; font-size: 7.5pt; font-weight: 700; text-align: center; border: 1px solid #1e3a8a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        td { border: 1px solid #e2e8f0; font-size: 7.8pt; }
+        .totals-row td { background: #e2e8f0 !important; font-weight: 800; padding: 7px 6px; border-top: 2px solid #94a3b8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .sig-block { display: flex; justify-content: space-between; margin-top: 24px; }
+        .sig-col { text-align: center; width: 220px; font-size: 8.5pt; }
+        .sig-line { border-bottom: 1px solid #64748b; margin: 36px 0 6px 0; }
+    </style>
+</head>
+<body>
+    <div class="banner">
+        <h1>Child Development &amp; Early Intervention Centre</h1>
+        <h2>Session-Wise Attendance Log</h2>
+    </div>
+    <div class="meta">
+        <div><strong>Period:</strong> ${escapeHtmlSafe(data.period)}</div>
+        <div><strong>Generated:</strong> ${new Date().toLocaleString()}</div>
+    </div>
+    <div class="cards">
+        <div class="card"><div class="card-label">Total Sessions</div><div class="card-val">${data.totalSessions}</div></div>
+        <div class="card"><div class="card-label">Present</div><div class="card-val" style="color: #166534;">${data.presentSessions}</div></div>
+        <div class="card"><div class="card-label">Absent</div><div class="card-val" style="color: #dc2626;">${data.absentSessions}</div></div>
+        <div class="card"><div class="card-label">Pending</div><div class="card-val" style="color: #d97706;">${data.pendingSessions}</div></div>
+        <div class="card"><div class="card-label">Attendance Rate</div><div class="card-val" style="color: #0284c7;">${data.overallRate}%</div></div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30px;">#</th>
+                <th style="width: 75px;">Date</th>
+                <th style="width: 70px;">Adm No</th>
+                <th>Child Name</th>
+                <th style="width: 80px;">Time Slot</th>
+                <th style="width: 100px;">Therapy</th>
+                <th style="width: 90px;">Sub-Therapy</th>
+                <th style="width: 100px;">Therapist</th>
+                <th style="width: 75px;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rowsHtml}
+        </tbody>
+        <tfoot>
+            <tr class="totals-row">
+                <td colspan="4" style="text-align: right; padding: 7px 8px;">TOTALS:</td>
+                <td style="text-align: center;">${data.totalSessions} Sessions</td>
+                <td colspan="3" style="text-align: center; color: #475569;">
+                    <span style="color: #166534;">Present: ${data.presentSessions}</span> | 
+                    <span style="color: #dc2626;">Absent: ${data.absentSessions}</span> | 
+                    <span style="color: #d97706;">Pending: ${data.pendingSessions}</span>
+                </td>
+                <td style="text-align: center; color: #0284c7;">${data.overallRate}%</td>
+            </tr>
+        </tfoot>
+    </table>
+    <div class="sig-block">
+        <div class="sig-col">
+            <div style="color: #64748b; font-weight: 600;">Prepared By</div>
+            <div class="sig-line"></div>
+            <div style="font-size: 7.5pt; color: #94a3b8;">Attendance In-Charge / Staff</div>
+        </div>
+        <div class="sig-col">
+            <div style="color: #64748b; font-weight: 600;">Verified &amp; Approved By</div>
+            <div class="sig-line"></div>
+            <div style="font-size: 7.5pt; color: #94a3b8;">Centre Director / Management</div>
+        </div>
+    </div>
+</body>
+</html>`;
+
+        printDocumentHtml(printHtml, 'Session_Wise_Attendance');
+        showToast('Session-wise attendance sheet sent to printer!');
     }
 
     // Direct In-App Daily Attendance Sheet Printing

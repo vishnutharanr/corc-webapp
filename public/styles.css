@@ -1846,6 +1846,7 @@ button {
     }
     #attendance-print-area:not([style*="display: none"]),
     #attendance-present-area:not([style*="display: none"]),
+    #attendance-sessions-area:not([style*="display: none"]),
     #attendance-consolidated-area:not([style*="display: none"]) {
         display: block !important;
         width: 100% !important;
