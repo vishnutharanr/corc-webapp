@@ -4018,6 +4018,35 @@ document.addEventListener('DOMContentLoaded', () => {
         window.currentPresentChildren = presentChildren;
         window.currentAttendanceFilteredList = list;
 
+        // Auto-sync session-wise attendance data cache so Export PDF / CSV / Print are always ready
+        window.currentSessionWiseAttendanceData = {
+            rows: list.map(item => ({
+                id: item.attendance_id || item.id,
+                attendance_id: item.attendance_id,
+                schedule_id: item.id,
+                date: item.date || currentAttendanceDate,
+                child_id: item.child_id,
+                child_name: item.child_name || 'Child',
+                child_admission_no: item.child_admission_no || '-',
+                child_dob: item.child_dob,
+                child_age: item.child_age,
+                child_is_autism: item.child_is_autism,
+                time_slot: item.time_slot || '-',
+                therapy_type: item.therapy_type || '-',
+                sub_therapy: item.sub_therapy || '-',
+                therapist_name: item.therapist_name || '-',
+                status: item.computed_status || item.attendance_status || (cutoffPassed ? 'Absent' : 'Pending')
+            })),
+            totalSessions: totalScheduled,
+            presentSessions: totalPresent,
+            absentSessions: totalAbsent,
+            pendingSessions: Math.max(0, totalScheduled - totalPresent - totalAbsent),
+            overallRate: attRate,
+            startDate: currentAttendanceDate,
+            endDate: currentAttendanceDate,
+            period: formatDisplayDate(currentAttendanceDate)
+        };
+
         // Populate Children Present Table
         if (tbodyPresent) {
             if (presentChildren.length === 0) {
@@ -10889,9 +10918,50 @@ async function fetchReports() {
     }
 
     function generateSessionWiseAttendancePdf() {
-        const data = window.currentSessionWiseAttendanceData;
+        let data = window.currentSessionWiseAttendanceData;
         if (!data || !data.rows || data.rows.length === 0) {
-            showToast('No session-wise attendance records available to export.', true);
+            const list = window.currentAttendanceFilteredList || currentAttendanceList || [];
+            if (list.length > 0) {
+                const targetDate = document.getElementById('attendance-date-picker')?.value || currentAttendanceDate || getLocalTodayDateString();
+                const cutoffPassed = isScheduleCutoffPassed(targetDate);
+                const rows = list.map(item => ({
+                    id: item.attendance_id || item.id,
+                    attendance_id: item.attendance_id,
+                    schedule_id: item.id,
+                    date: item.date || targetDate,
+                    child_id: item.child_id,
+                    child_name: item.child_name || 'Child',
+                    child_admission_no: item.child_admission_no || '-',
+                    child_dob: item.child_dob,
+                    child_age: item.child_age,
+                    child_is_autism: item.child_is_autism,
+                    time_slot: item.time_slot || '-',
+                    therapy_type: item.therapy_type || '-',
+                    sub_therapy: item.sub_therapy || '-',
+                    therapist_name: item.therapist_name || '-',
+                    status: item.computed_status || item.attendance_status || (cutoffPassed ? 'Absent' : 'Pending')
+                }));
+                const totalSess = rows.length;
+                const presSess = rows.filter(s => s.status === 'Present').length;
+                const absSess = rows.filter(s => s.status === 'Absent').length;
+                const pendSess = rows.filter(s => s.status === 'Pending').length;
+                const attRate = totalSess > 0 ? Math.round((presSess / totalSess) * 100) : 0;
+                data = {
+                    rows: rows,
+                    totalSessions: totalSess,
+                    presentSessions: presSess,
+                    absentSessions: absSess,
+                    pendingSessions: pendSess,
+                    overallRate: attRate,
+                    startDate: targetDate,
+                    endDate: targetDate,
+                    period: formatDisplayDate(targetDate)
+                };
+                window.currentSessionWiseAttendanceData = data;
+            }
+        }
+        if (!data || !data.rows || data.rows.length === 0) {
+            showToast('No attendance records available for this date to export.', true);
             return;
         }
         if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -10923,7 +10993,9 @@ async function fetchReports() {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8.5);
             doc.setTextColor(219, 234, 254);
-            doc.text('DETAILED SESSION-WISE ATTENDANCE REPORT', pageWidth / 2, 16, { align: 'center' });
+            const isRange = data.startDate && data.endDate && data.startDate !== data.endDate;
+            const subTitle = isRange ? 'DETAILED SESSION-WISE ATTENDANCE REPORT' : 'DAILY ATTENDANCE & THERAPY SESSIONS REPORT';
+            doc.text(subTitle, pageWidth / 2, 16, { align: 'center' });
 
             // Meta row
             doc.setFontSize(8);
@@ -11027,7 +11099,7 @@ async function fetchReports() {
                     doc.setFontSize(7);
                     doc.setTextColor(148, 163, 184);
                     doc.text(`Page ${pageData.pageNumber}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
-                    doc.text('Child Development & Early Intervention Centre — Session-Wise Attendance', margin, pageHeight - 6);
+                    doc.text('Child Development & Early Intervention Centre — Attendance Report', margin, pageHeight - 6);
                 }
             });
 
@@ -11054,19 +11126,57 @@ async function fetchReports() {
             doc.line(rightSigX, sigY + 8, pageWidth - margin, sigY + 8);
             doc.text('Centre In-charge / Director', rightSigX, sigY + 12);
 
-            const filename = `Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            const filename = (data.startDate && data.endDate && data.startDate === data.endDate)
+                ? `Daily_Attendance_${data.startDate}.pdf`
+                : `Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
             saveAndOpenPdf(doc, filename);
-            showToast('Session-wise Attendance PDF opened & downloaded!');
+            showToast('Attendance Report PDF opened & downloaded!');
         } catch (err) {
             console.error('Session-wise PDF error:', err);
-            showToast('Error generating Session-wise Attendance PDF', true);
+            showToast('Error generating Attendance PDF', true);
         }
     }
 
     function exportSessionWiseAttendanceCsv() {
-        const data = window.currentSessionWiseAttendanceData;
+        let data = window.currentSessionWiseAttendanceData;
         if (!data || !data.rows || data.rows.length === 0) {
-            showToast('No session-wise attendance records to export', true);
+            const list = window.currentAttendanceFilteredList || currentAttendanceList || [];
+            if (list.length > 0) {
+                const targetDate = document.getElementById('attendance-date-picker')?.value || currentAttendanceDate || getLocalTodayDateString();
+                const cutoffPassed = isScheduleCutoffPassed(targetDate);
+                const rows = list.map(item => ({
+                    date: item.date || targetDate,
+                    child_admission_no: item.child_admission_no || '-',
+                    child_name: item.child_name || 'Child',
+                    child_age: item.child_age,
+                    child_is_autism: item.child_is_autism,
+                    time_slot: item.time_slot || '-',
+                    therapy_type: item.therapy_type || '-',
+                    sub_therapy: item.sub_therapy || '-',
+                    therapist_name: item.therapist_name || '-',
+                    status: item.computed_status || item.attendance_status || (cutoffPassed ? 'Absent' : 'Pending')
+                }));
+                const totalSess = rows.length;
+                const presSess = rows.filter(s => s.status === 'Present').length;
+                const absSess = rows.filter(s => s.status === 'Absent').length;
+                const pendSess = rows.filter(s => s.status === 'Pending').length;
+                const attRate = totalSess > 0 ? Math.round((presSess / totalSess) * 100) : 0;
+                data = {
+                    rows: rows,
+                    totalSessions: totalSess,
+                    presentSessions: presSess,
+                    absentSessions: absSess,
+                    pendingSessions: pendSess,
+                    overallRate: attRate,
+                    startDate: targetDate,
+                    endDate: targetDate,
+                    period: formatDisplayDate(targetDate)
+                };
+                window.currentSessionWiseAttendanceData = data;
+            }
+        }
+        if (!data || !data.rows || data.rows.length === 0) {
+            showToast('No attendance records to export', true);
             return;
         }
 
@@ -11084,18 +11194,57 @@ async function fetchReports() {
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `CORC_Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.csv`;
+        const filename = (data.startDate && data.endDate && data.startDate === data.endDate)
+            ? `CORC_Daily_Attendance_${data.startDate}.csv`
+            : `CORC_Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.csv`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        showToast('Session-wise Attendance CSV exported!');
+        showToast('Attendance CSV exported!');
     }
 
     function printSessionWiseAttendanceDirect() {
-        const data = window.currentSessionWiseAttendanceData;
+        let data = window.currentSessionWiseAttendanceData;
         if (!data || !data.rows || data.rows.length === 0) {
-            showToast('No session-wise attendance records to print.', true);
+            const list = window.currentAttendanceFilteredList || currentAttendanceList || [];
+            if (list.length > 0) {
+                const targetDate = document.getElementById('attendance-date-picker')?.value || currentAttendanceDate || getLocalTodayDateString();
+                const cutoffPassed = isScheduleCutoffPassed(targetDate);
+                const rows = list.map(item => ({
+                    date: item.date || targetDate,
+                    child_admission_no: item.child_admission_no || '-',
+                    child_name: item.child_name || 'Child',
+                    child_age: item.child_age,
+                    child_is_autism: item.child_is_autism,
+                    time_slot: item.time_slot || '-',
+                    therapy_type: item.therapy_type || '-',
+                    sub_therapy: item.sub_therapy || '-',
+                    therapist_name: item.therapist_name || '-',
+                    status: item.computed_status || item.attendance_status || (cutoffPassed ? 'Absent' : 'Pending')
+                }));
+                const totalSess = rows.length;
+                const presSess = rows.filter(s => s.status === 'Present').length;
+                const absSess = rows.filter(s => s.status === 'Absent').length;
+                const pendSess = rows.filter(s => s.status === 'Pending').length;
+                const attRate = totalSess > 0 ? Math.round((presSess / totalSess) * 100) : 0;
+                data = {
+                    rows: rows,
+                    totalSessions: totalSess,
+                    presentSessions: presSess,
+                    absentSessions: absSess,
+                    pendingSessions: pendSess,
+                    overallRate: attRate,
+                    startDate: targetDate,
+                    endDate: targetDate,
+                    period: formatDisplayDate(targetDate)
+                };
+                window.currentSessionWiseAttendanceData = data;
+            }
+        }
+        if (!data || !data.rows || data.rows.length === 0) {
+            showToast('No attendance records to print.', true);
             return;
         }
 
