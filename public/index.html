@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css?v=62">
+    <link rel="stylesheet" href="styles.css?v=63">
 </head>
 
 <body>
@@ -4441,7 +4441,7 @@
                 </div>
 
                 <!-- Daily Attendance Dashboard Metrics -->
-                <div id="att-daily-metrics-dashboard" class="metrics-dashboard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                <div id="att-daily-metrics-dashboard" class="metrics-dashboard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 16px;">
                     <div class="metric-card" style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
                         <h4 style="margin: 0; color: var(--text-light); font-size: 0.9rem;">Scheduled Children</h4>
                         <div id="att-metric-children-total" style="font-size: 1.8rem; font-weight: bold; color: #0284c7; margin-top: 5px;">0</div>
@@ -4466,10 +4466,18 @@
                         <h4 style="margin: 0; color: var(--text-light); font-size: 0.9rem;">Attendance Rate</h4>
                         <div id="att-metric-rate" style="font-size: 1.8rem; font-weight: bold; color: #0284c7; margin-top: 5px;">0%</div>
                     </div>
+                    <div id="att-card-session-wise" class="metric-card" role="button" tabindex="0" title="Click to expand/collapse session-wise attendance breakdown" style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; cursor: pointer; transition: all 0.2s ease;">
+                        <h4 style="margin: 0; color: var(--text-light); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <span>Session-wise Attendance</span>
+                            <span id="att-session-wise-chevron" style="font-size: 0.78rem; color: #64748b;">▾</span>
+                        </h4>
+                        <div id="att-metric-session-types" style="font-size: 1.8rem; font-weight: bold; color: #7c3aed; margin-top: 5px;">0</div>
+                        <div id="att-session-wise-hint" style="font-size: 0.7rem; color: #64748b; margin-top: 2px; font-weight: 600;">▾ Click to Expand</div>
+                    </div>
                 </div>
 
                 <!-- Consolidated Attendance Dashboard Metrics (Active during Date Range) -->
-                <div id="att-cons-metrics-dashboard" style="display: none; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                <div id="att-cons-metrics-dashboard" style="display: none; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 16px;">
                     <div class="metric-card" style="background: white; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
                         <h4 style="margin: 0; color: #64748b; font-size: 0.82rem;">Period Duration</h4>
                         <div id="att-cons-kpi-period" style="font-size: 1.05rem; font-weight: 800; color: #1e3a8a; margin-top: 4px;">—</div>
@@ -4493,6 +4501,33 @@
                     <div class="metric-card" style="background: white; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
                         <h4 style="margin: 0; color: #64748b; font-size: 0.82rem;">Overall Attendance Rate</h4>
                         <div id="att-cons-kpi-rate" style="font-size: 1.5rem; font-weight: 800; color: #0284c7; margin-top: 4px;">0%</div>
+                    </div>
+                    <div id="att-cons-card-session-wise" class="metric-card" role="button" tabindex="0" title="Click to expand/collapse session-wise attendance breakdown" style="background: white; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; cursor: pointer; transition: all 0.2s ease;">
+                        <h4 style="margin: 0; color: #64748b; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                            <span>Session-wise Attendance</span>
+                            <span id="att-cons-session-wise-chevron" style="font-size: 0.75rem; color: #64748b;">▾</span>
+                        </h4>
+                        <div id="att-cons-kpi-session-types" style="font-size: 1.5rem; font-weight: 800; color: #7c3aed; margin-top: 4px;">0</div>
+                        <div id="att-cons-session-wise-hint" style="font-size: 0.7rem; color: #64748b; margin-top: 2px; font-weight: 600;">▾ Click to Expand</div>
+                    </div>
+                </div>
+
+                <!-- Expandable Dashboard Panel: Session-Wise Attendance Breakdown -->
+                <div id="att-dashboard-session-breakdown" style="display: none; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <strong style="color: #5b21b6; font-size: 0.98rem;">📊 Session-wise Attendance Breakdown</strong>
+                            <span id="att-dash-sess-period" style="background: #ede9fe; color: #6d28d9; font-size: 0.76rem; font-weight: 700; padding: 2px 9px; border-radius: 12px;">Today</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <button type="button" id="btn-att-dash-group-therapy" class="btn-sm btn-primary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; cursor: pointer;">By Therapy</button>
+                            <button type="button" id="btn-att-dash-group-slot" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #fff; cursor: pointer;">By Time Slot</button>
+                            <button type="button" id="btn-att-dash-sess-view-full" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #eff6ff; color: #1e40af; border-color: #bfdbfe; cursor: pointer;">📝 Full Session Table ↗</button>
+                            <button type="button" id="btn-att-dash-sess-collapse" class="btn-sm btn-secondary" style="padding: 4px 10px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #fff; cursor: pointer;">▲ Collapse</button>
+                        </div>
+                    </div>
+                    <div id="att-dash-sess-content" style="overflow-x: auto;">
+                        <div style="text-align: center; padding: 20px; color: #64748b; font-size: 0.9rem;">Loading session-wise breakdown...</div>
                     </div>
                 </div>
 
@@ -5757,7 +5792,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="app.js?v=62"></script>
+    <script src="app.js?v=63"></script>
 </body>
 
 </html>

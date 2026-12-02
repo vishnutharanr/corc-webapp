@@ -1841,6 +1841,7 @@ button {
     #attendance > .att-metrics-dashboard,
     #attendance > .att-view-toggle,
     #attendance > .att-date-controls,
+    #att-dashboard-session-breakdown,
     .attendance-mode-selector {
         display: none !important;
     }
@@ -3035,4 +3036,11 @@ button {
 .schedule-cell .sched-therapy-name {
     font-size: 0.88rem;
     font-weight: 800;
+}
+
+#att-card-session-wise:hover,
+#att-cons-card-session-wise:hover {
+    border-color: #8b5cf6 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.12);
 }

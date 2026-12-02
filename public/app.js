@@ -4047,6 +4047,8 @@ document.addEventListener('DOMContentLoaded', () => {
             period: formatDisplayDate(currentAttendanceDate)
         };
 
+        updateDashboardSessionWiseBreakdown(window.currentSessionWiseAttendanceData.rows, window.currentSessionWiseAttendanceData.period);
+
         // Populate Children Present Table
         if (tbodyPresent) {
             if (presentChildren.length === 0) {
@@ -4525,6 +4527,313 @@ document.addEventListener('DOMContentLoaded', () => {
     btnAttViewPresent?.addEventListener('click', () => switchAttendanceView('present'));
     btnAttViewSessions?.addEventListener('click', () => switchAttendanceView('sessions'));
     btnAttViewConsolidated?.addEventListener('click', () => switchAttendanceView('consolidated'));
+
+    // ── Expandable Dashboard Card: Session-wise Attendance ──────────
+    let attDashSessionExpanded = false;
+    let attDashSessionGroupBy = 'therapy'; // 'therapy' | 'slot'
+    const attDashExpandedGroups = new Set();
+
+    function syncDashboardSessionCardUI() {
+        const panel = document.getElementById('att-dashboard-session-breakdown');
+        const dailyCard = document.getElementById('att-card-session-wise');
+        const consCard = document.getElementById('att-cons-card-session-wise');
+        const dailyChev = document.getElementById('att-session-wise-chevron');
+        const consChev = document.getElementById('att-cons-session-wise-chevron');
+        const dailyHint = document.getElementById('att-session-wise-hint');
+        const consHint = document.getElementById('att-cons-session-wise-hint');
+
+        if (panel) panel.style.display = attDashSessionExpanded ? 'block' : 'none';
+
+        [dailyCard, consCard].forEach(card => {
+            if (!card) return;
+            if (attDashSessionExpanded) {
+                card.style.border = '2px solid #7c3aed';
+                card.style.background = '#faf5ff';
+                card.style.boxShadow = '0 2px 10px rgba(124, 58, 237, 0.14)';
+            } else {
+                card.style.border = '1px solid #e2e8f0';
+                card.style.background = 'white';
+                card.style.boxShadow = '';
+            }
+        });
+
+        if (dailyChev) dailyChev.textContent = attDashSessionExpanded ? '▲' : '▾';
+        if (consChev) consChev.textContent = attDashSessionExpanded ? '▲' : '▾';
+        if (dailyHint) dailyHint.textContent = attDashSessionExpanded ? '▲ Click to Collapse' : '▾ Click to Expand';
+        if (consHint) consHint.textContent = attDashSessionExpanded ? '▲ Click to Collapse' : '▾ Click to Expand';
+    }
+
+    function toggleDashboardSessionWisePanel(forceState) {
+        attDashSessionExpanded = (typeof forceState === 'boolean') ? forceState : !attDashSessionExpanded;
+        syncDashboardSessionCardUI();
+        if (attDashSessionExpanded) {
+            renderDashboardSessionWiseBreakdown();
+        }
+    }
+
+    function updateDashboardSessionWiseBreakdown(sessions, periodLabel) {
+        const list = Array.isArray(sessions) ? sessions : [];
+        window.currentDashboardBreakdownSessions = {
+            rows: list,
+            period: periodLabel || formatDisplayDate(currentAttendanceDate)
+        };
+
+        const distinctTherapies = new Set(list.map(r => (r.therapy_type || 'General').trim()).filter(Boolean));
+        const elDailyTypes = document.getElementById('att-metric-session-types');
+        const elConsTypes = document.getElementById('att-cons-kpi-session-types');
+        if (elDailyTypes) elDailyTypes.textContent = distinctTherapies.size;
+        if (elConsTypes) elConsTypes.textContent = distinctTherapies.size;
+
+        if (attDashSessionExpanded) {
+            renderDashboardSessionWiseBreakdown();
+        }
+    }
+
+    function renderDashboardSessionWiseBreakdown() {
+        const container = document.getElementById('att-dash-sess-content');
+        const periodEl = document.getElementById('att-dash-sess-period');
+        if (!container) return;
+
+        const cache = window.currentDashboardBreakdownSessions || { rows: [], period: formatDisplayDate(currentAttendanceDate) };
+        const rows = cache.rows || [];
+        if (periodEl) periodEl.textContent = cache.period || 'Today';
+
+        const btnTherapy = document.getElementById('btn-att-dash-group-therapy');
+        const btnSlot = document.getElementById('btn-att-dash-group-slot');
+        if (btnTherapy && btnSlot) {
+            if (attDashSessionGroupBy === 'therapy') {
+                btnTherapy.className = 'btn-sm btn-primary';
+                btnTherapy.style.background = '';
+                btnTherapy.style.color = '#fff';
+                btnTherapy.style.fontWeight = '700';
+                btnSlot.className = 'btn-sm btn-secondary';
+                btnSlot.style.background = '#fff';
+                btnSlot.style.color = '#334155';
+                btnSlot.style.fontWeight = '600';
+            } else {
+                btnSlot.className = 'btn-sm btn-primary';
+                btnSlot.style.background = '';
+                btnSlot.style.color = '#fff';
+                btnSlot.style.fontWeight = '700';
+                btnTherapy.className = 'btn-sm btn-secondary';
+                btnTherapy.style.background = '#fff';
+                btnTherapy.style.color = '#334155';
+                btnTherapy.style.fontWeight = '600';
+            }
+        }
+
+        if (rows.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 20px; color: #64748b; font-size: 0.9rem;">No scheduled sessions found for the selected date and filters.</div>';
+            return;
+        }
+
+        const groupMap = new Map();
+        rows.forEach(r => {
+            const key = attDashSessionGroupBy === 'slot'
+                ? (r.time_slot || 'Unspecified Slot')
+                : (r.therapy_type || 'General Therapy');
+            if (!groupMap.has(key)) {
+                groupMap.set(key, {
+                    key,
+                    sessions: [],
+                    present: 0,
+                    absent: 0,
+                    pending: 0,
+                    children: new Set(),
+                    therapists: new Set()
+                });
+            }
+            const g = groupMap.get(key);
+            g.sessions.push(r);
+            const st = r.status || 'Pending';
+            if (st === 'Present') g.present++;
+            else if (st === 'Absent') g.absent++;
+            else g.pending++;
+            if (r.child_id) g.children.add(String(r.child_id));
+            if (r.therapist_name && r.therapist_name !== '-') g.therapists.add(r.therapist_name);
+        });
+
+        const sortedGroups = Array.from(groupMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+        const colHeading = attDashSessionGroupBy === 'slot' ? 'Time Slot' : 'Session / Therapy Type';
+
+        let html = `
+            <table class="records-table" style="width: 100%; font-size: 0.88rem; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f5f3ff; color: #4c1d95; border-bottom: 2px solid #ddd6fe;">
+                        <th style="width: 36px; text-align: center; padding: 8px 6px;"></th>
+                        <th style="text-align: left; padding: 8px 10px;">${colHeading}</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Children</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Total</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Present</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Absent</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Pending</th>
+                        <th style="text-align: center; padding: 8px 10px; width: 165px;">Attendance Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        let grandTot = 0, grandPres = 0, grandAbs = 0, grandPend = 0;
+
+        sortedGroups.forEach((g, idx) => {
+            const tot = g.sessions.length;
+            const rate = tot > 0 ? Math.round((g.present / tot) * 100) : 0;
+            grandTot += tot;
+            grandPres += g.present;
+            grandAbs += g.absent;
+            grandPend += g.pending;
+
+            const isExpanded = attDashExpandedGroups.has(g.key);
+            const barColor = rate >= 80 ? '#16a34a' : (rate >= 50 ? '#d97706' : '#dc2626');
+            const badgeBg = rate >= 80 ? '#dcfce7' : (rate >= 50 ? '#fef9c3' : '#fee2e2');
+            const badgeText = rate >= 80 ? '#166534' : (rate >= 50 ? '#854d0e' : '#991b1b');
+
+            html += `
+                <tr class="att-dash-group-row" data-group-key="${escapeHtmlSafe(g.key)}" style="cursor: pointer; border-bottom: 1px solid #e2e8f0; background: ${isExpanded ? '#faf5ff' : '#fff'}; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='${isExpanded ? '#faf5ff' : '#fff'}'">
+                    <td style="text-align: center; font-weight: 700; color: #6d28d9; padding: 9px 6px;">
+                        <span class="att-dash-chev">${isExpanded ? '▼' : '▶'}</span>
+                    </td>
+                    <td style="padding: 9px 10px;">
+                        <strong style="color: #1e293b; font-size: 0.94rem;">${escapeHtmlSafe(g.key)}</strong>
+                        ${g.therapists.size > 0 ? `<div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">${escapeHtmlSafe(Array.from(g.therapists).join(', '))}</div>` : ''}
+                    </td>
+                    <td style="text-align: center; font-weight: 600; color: #0284c7; padding: 9px 8px;">${g.children.size}</td>
+                    <td style="text-align: center; font-weight: 700; color: #1e293b; padding: 9px 8px;">${tot}</td>
+                    <td style="text-align: center; padding: 9px 8px;">
+                        <span style="background: #dcfce7; color: #166534; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${g.present}</span>
+                    </td>
+                    <td style="text-align: center; padding: 9px 8px;">
+                        <span style="background: ${g.absent > 0 ? '#fee2e2' : '#f1f5f9'}; color: ${g.absent > 0 ? '#991b1b' : '#64748b'}; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${g.absent}</span>
+                    </td>
+                    <td style="text-align: center; padding: 9px 8px;">
+                        <span style="background: ${g.pending > 0 ? '#fef9c3' : '#f1f5f9'}; color: ${g.pending > 0 ? '#854d0e' : '#64748b'}; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${g.pending}</span>
+                    </td>
+                    <td style="padding: 9px 10px;">
+                        <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
+                            <div style="flex: 1; height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; min-width: 65px;">
+                                <div style="width: ${rate}%; height: 100%; background: ${barColor}; border-radius: 4px;"></div>
+                            </div>
+                            <span style="background: ${badgeBg}; color: ${badgeText}; font-weight: 700; padding: 2px 7px; border-radius: 8px; font-size: 0.76rem; min-width: 40px; text-align: center;">${rate}%</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+
+            // Sub-rows: individual sessions under this Therapy / Slot
+            const subRowsHtml = g.sessions
+                .slice()
+                .sort((a, b) => {
+                    if ((a.date || '') !== (b.date || '')) return (b.date || '').localeCompare(a.date || '');
+                    if ((a.time_slot || '') !== (b.time_slot || '')) return (a.time_slot || '').localeCompare(b.time_slot || '');
+                    return (a.child_name || '').localeCompare(b.child_name || '');
+                })
+                .map((s, sIdx) => {
+                    let sPill = '<span style="background:#fef9c3; color:#854d0e; font-weight:700; padding:2px 7px; border-radius:8px; font-size:0.74rem;">🟡 Pending</span>';
+                    if (s.status === 'Present') sPill = '<span style="background:#dcfce7; color:#15803d; font-weight:700; padding:2px 7px; border-radius:8px; font-size:0.74rem;">🟢 Present</span>';
+                    else if (s.status === 'Absent') sPill = '<span style="background:#fee2e2; color:#b91c1c; font-weight:700; padding:2px 7px; border-radius:8px; font-size:0.74rem;">🔴 Absent</span>';
+
+                    return `
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 5px 6px; color: #94a3b8; text-align: center;">${sIdx + 1}</td>
+                            <td style="padding: 5px 8px; color: #475569; white-space: nowrap;">${formatDisplayDate(s.date)}</td>
+                            <td style="padding: 5px 8px; font-weight: 700; color: #1e40af;">${escapeHtmlSafe(s.child_admission_no || '-')}</td>
+                            <td style="padding: 5px 8px; font-weight: 600; color: #1e293b;">${escapeHtmlSafe(s.child_name || 'Child')}</td>
+                            <td style="padding: 5px 8px; font-family: monospace; color: #475569;">${escapeHtmlSafe(s.time_slot || '-')}</td>
+                            <td style="padding: 5px 8px; color: #0369a1;">${escapeHtmlSafe(s.therapy_type || '-')}</td>
+                            <td style="padding: 5px 8px; color: #475569;">${escapeHtmlSafe(s.therapist_name || '-')}</td>
+                            <td style="padding: 5px 8px; text-align: center;">${sPill}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+            html += `
+                <tr class="att-dash-subtable-row" data-parent-key="${escapeHtmlSafe(g.key)}" style="display: ${isExpanded ? 'table-row' : 'none'}; background: #f8fafc;">
+                    <td colspan="8" style="padding: 8px 14px 12px 36px; border-bottom: 1px solid #cbd5e1;">
+                        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 6px; overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+                                <thead>
+                                    <tr style="background: #f1f5f9; color: #475569; border-bottom: 1px solid #e2e8f0;">
+                                        <th style="padding: 5px 6px; width: 32px; text-align: center;">#</th>
+                                        <th style="padding: 5px 8px; text-align: left;">Date</th>
+                                        <th style="padding: 5px 8px; text-align: left;">Adm No</th>
+                                        <th style="padding: 5px 8px; text-align: left;">Child Name</th>
+                                        <th style="padding: 5px 8px; text-align: left;">Slot</th>
+                                        <th style="padding: 5px 8px; text-align: left;">Therapy</th>
+                                        <th style="padding: 5px 8px; text-align: left;">Therapist</th>
+                                        <th style="padding: 5px 8px; text-align: center;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${subRowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        const grandRate = grandTot > 0 ? Math.round((grandPres / grandTot) * 100) : 0;
+        html += `
+                </tbody>
+                <tfoot>
+                    <tr style="background: #f8fafc; border-top: 2px solid #cbd5e1; font-weight: 800; font-size: 0.86rem;">
+                        <td colspan="2" style="padding: 9px 10px; color: #334155;">TOTALS (${sortedGroups.length} ${attDashSessionGroupBy === 'slot' ? 'Slots' : 'Therapies'}):</td>
+                        <td style="text-align: center; padding: 9px 8px; color: #0284c7;">—</td>
+                        <td style="text-align: center; padding: 9px 8px; color: #1e3a8a;">${grandTot}</td>
+                        <td style="text-align: center; padding: 9px 8px; color: #166534;">${grandPres}</td>
+                        <td style="text-align: center; padding: 9px 8px; color: #dc2626;">${grandAbs}</td>
+                        <td style="text-align: center; padding: 9px 8px; color: #d97706;">${grandPend}</td>
+                        <td style="text-align: center; padding: 9px 10px; color: #0284c7;">Overall: ${grandRate}%</td>
+                    </tr>
+                </tfoot>
+            </table>
+        `;
+
+        container.innerHTML = html;
+
+        // Wire click-to-expand on each therapy/slot row
+        container.querySelectorAll('.att-dash-group-row').forEach(row => {
+            row.addEventListener('click', () => {
+                const key = row.getAttribute('data-group-key');
+                if (!key) return;
+                if (attDashExpandedGroups.has(key)) {
+                    attDashExpandedGroups.delete(key);
+                } else {
+                    attDashExpandedGroups.add(key);
+                }
+                renderDashboardSessionWiseBreakdown();
+            });
+        });
+    }
+
+    document.getElementById('att-card-session-wise')?.addEventListener('click', () => toggleDashboardSessionWisePanel());
+    document.getElementById('att-card-session-wise')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleDashboardSessionWisePanel();
+        }
+    });
+    document.getElementById('att-cons-card-session-wise')?.addEventListener('click', () => toggleDashboardSessionWisePanel());
+    document.getElementById('att-cons-card-session-wise')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleDashboardSessionWisePanel();
+        }
+    });
+    document.getElementById('btn-att-dash-sess-collapse')?.addEventListener('click', () => toggleDashboardSessionWisePanel(false));
+    document.getElementById('btn-att-dash-group-therapy')?.addEventListener('click', () => {
+        attDashSessionGroupBy = 'therapy';
+        renderDashboardSessionWiseBreakdown();
+    });
+    document.getElementById('btn-att-dash-group-slot')?.addEventListener('click', () => {
+        attDashSessionGroupBy = 'slot';
+        renderDashboardSessionWiseBreakdown();
+    });
+    document.getElementById('btn-att-dash-sess-view-full')?.addEventListener('click', () => {
+        switchAttendanceView('sessions');
+        document.getElementById('attendance-sessions-area')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
 
     // Attendance Quick Date Range Presets
     document.getElementById('btn-att-preset-today')?.addEventListener('click', () => {
@@ -9963,6 +10272,7 @@ async function fetchReports() {
             if (!data || !Array.isArray(data) || data.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 30px; color: #64748b;">No attendance records found for this date range.</td></tr>';
                 updateConsolidatedAttKPIs([], startDate, endDate);
+                updateDashboardSessionWiseBreakdown([], (startDate && endDate && startDate !== endDate) ? `${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)}` : formatDisplayDate(startDate));
                 return;
             }
 
@@ -9976,6 +10286,7 @@ async function fetchReports() {
             if (filteredData.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 30px; color: #64748b;">No matching attendance records found for selected filters.</td></tr>';
                 updateConsolidatedAttKPIs([], startDate, endDate);
+                updateDashboardSessionWiseBreakdown([], (startDate && endDate && startDate !== endDate) ? `${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)}` : formatDisplayDate(startDate));
                 return;
             }
 
@@ -10129,6 +10440,13 @@ async function fetchReports() {
             };
 
             updateConsolidatedAttKPIs(sortedGroups, startDate, endDate, totSessionsAll, totPresentAll, totAbsentAll, overallRate);
+            const consPeriodText = (startDate && endDate && startDate === endDate)
+                ? formatDisplayDate(startDate)
+                : ((startDate && endDate) ? `${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)}` : 'All Records');
+            updateDashboardSessionWiseBreakdown(filteredData.map(r => ({
+                ...r,
+                status: r.status || 'Present'
+            })), consPeriodText);
         } catch (err) {
             console.error('Error fetching consolidated attendance:', err);
             tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--danger); padding: 25px;">Failed to load consolidated attendance report.</td></tr>';
@@ -10771,6 +11089,7 @@ async function fetchReports() {
                     endDate,
                     period: periodText
                 };
+                updateDashboardSessionWiseBreakdown([], periodText);
                 return;
             }
 
@@ -10859,6 +11178,8 @@ async function fetchReports() {
                 endDate: endDate,
                 period: periodText
             };
+
+            updateDashboardSessionWiseBreakdown(filtered, periodText);
 
             // Attach inline status change listeners
             tbody.querySelectorAll('.att-sess-status-select').forEach(select => {
