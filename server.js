@@ -1085,7 +1085,7 @@ function normalizeToISODate(dStr) {
 }
 
 app.get('/api/reports/attendance', async (req, res) => {
-    let { start_date, end_date, child_id, autism } = req.query;
+    let { start_date, end_date, child_id, autism, include_scheduled } = req.query;
     start_date = normalizeToISODate(start_date);
     end_date = normalizeToISODate(end_date);
     try {
@@ -1120,7 +1120,74 @@ app.get('/api/reports/attendance', async (req, res) => {
 
         sql += ` ORDER BY t.date DESC`;
         const result = await pool.query(sql, params);
-        res.json(result.rows);
+        let rows = result.rows;
+
+        if (include_scheduled === 'true') {
+            const ist = getISTInfo();
+            let schedSql = `
+                SELECT s.id as schedule_id, s.date, s.child_id, s.time_slot, s.therapy_type, s.therapist_name,
+                       c.name as child_name, c.dob as child_dob, c.age as child_age, c.age_at_creation as child_age_at_creation,
+                       c.admission_no as child_admission_no, c.is_autism as child_is_autism,
+                       (SELECT data FROM assessments WHERE child_id = c.id AND (form_type = 'Consultation Form' OR form_type = 'Rapid Assessment') ORDER BY created_at DESC LIMIT 1) as rapid_data
+                FROM schedules s
+                JOIN children c ON s.child_id = c.id
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM therapy_attendance t
+                    WHERE t.child_id = s.child_id AND t.date = s.date AND t.time_slot = s.time_slot
+                )
+            `;
+            const sParams = [];
+            let sIdx = 1;
+            if (start_date) {
+                schedSql += ` AND s.date >= $${sIdx++}`;
+                sParams.push(start_date);
+            }
+            if (end_date) {
+                schedSql += ` AND s.date <= $${sIdx++}`;
+                sParams.push(end_date);
+            }
+            if (child_id) {
+                schedSql += ` AND s.child_id = $${sIdx++}`;
+                sParams.push(child_id);
+            }
+            if (isAutismReq) {
+                schedSql += ` AND c.is_autism = TRUE`;
+            }
+            schedSql += ` ORDER BY s.date DESC, s.id ASC`;
+
+            const sResult = await pool.query(schedSql, sParams);
+            const mappedScheduled = sResult.rows.map(s => {
+                const isPastCutoff = (s.date < ist.todayStr) || (s.date === ist.todayStr && ist.isPast6PM);
+                return {
+                    id: null,
+                    schedule_id: s.schedule_id,
+                    child_id: s.child_id,
+                    therapy_type: s.therapy_type,
+                    date: s.date,
+                    time_slot: s.time_slot,
+                    therapist_name: s.therapist_name,
+                    sub_therapy: null,
+                    fee: 0,
+                    concession: 0,
+                    to_be_paid: 0,
+                    paid: 0,
+                    balance: 0,
+                    notes: isPastCutoff ? 'Auto-absent past cutoff' : 'Scheduled session',
+                    status: isPastCutoff ? 'Absent' : 'Pending',
+                    payment_mode: null,
+                    child_name: s.child_name,
+                    child_dob: s.child_dob,
+                    child_age: s.child_age,
+                    child_age_at_creation: s.child_age_at_creation,
+                    child_admission_no: s.child_admission_no,
+                    child_is_autism: s.child_is_autism,
+                    rapid_data: s.rapid_data
+                };
+            });
+            rows = rows.concat(mappedScheduled).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+
+        res.json(rows);
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: err.message });

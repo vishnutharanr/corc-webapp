@@ -1,11 +1,11 @@
-const CACHE_NAME = 'corc-v63';
+const CACHE_NAME = 'corc-v64';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/styles.css',
-  '/styles.css?v=63',
+  '/styles.css?v=64',
   '/app.js',
-  '/app.js?v=63',
+  '/app.js?v=64',
   '/logo.jpg',
   '/manifest.json'
 ];
@@ -38,14 +38,14 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Network-First for HTML navigation documents, scripts, and stylesheets so code updates take effect immediately
-  const isDocOrCode = e.request.mode === 'navigate' || 
-                      e.request.destination === 'document' || 
-                      e.request.destination === 'script' || 
-                      e.request.destination === 'style' ||
-                      e.request.url.includes('.js') || 
-                      e.request.url.includes('.css') || 
-                      e.request.url.endsWith('/') || 
-                      e.request.url.includes('/index.html');
+  const isDocOrCode = e.request.mode === 'navigate' ||
+    e.request.destination === 'document' ||
+    e.request.destination === 'script' ||
+    e.request.destination === 'style' ||
+    e.request.url.includes('.js') ||
+    e.request.url.includes('.css') ||
+    e.request.url.endsWith('/') ||
+    e.request.url.includes('/index.html');
 
   if (isDocOrCode) {
     e.respondWith(

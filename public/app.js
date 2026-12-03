@@ -4428,9 +4428,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const attSessionsArea = document.getElementById('attendance-sessions-area');
     const attConsArea = document.getElementById('attendance-consolidated-area');
     let currentAttendanceViewMode = 'all';
+    let currentAttPresetType = 'daily'; // 'daily' | 'weekly' | 'monthly' | 'range'
 
     function setActiveAttPreset(activeBtnId) {
-        ['btn-att-preset-today', 'btn-att-preset-yesterday', 'btn-att-preset-month', 'btn-att-preset-last-month', 'btn-att-toggle-custom'].forEach(id => {
+        ['btn-att-preset-today', 'btn-att-preset-yesterday', 'btn-att-preset-week', 'btn-att-preset-last-week', 'btn-att-preset-month', 'btn-att-preset-last-month', 'btn-att-toggle-custom'].forEach(id => {
             const btn = document.getElementById(id);
             if (!btn) return;
             if (id === activeBtnId) {
@@ -4445,6 +4446,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.style.fontWeight = '600';
             }
         });
+    }
+
+    function getLocalWeekRange(weekOffset = 0) {
+        const now = new Date();
+        const day = now.getDay(); // 0=Sun..6=Sat
+        const diffToMon = (day === 0 ? -6 : 1 - day) + (weekOffset * 7);
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+        const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        return { start: fmt(mon), end: fmt(sun) };
     }
 
     function setAttendanceRangeMode(isRange) {
@@ -4830,13 +4841,37 @@ document.addEventListener('DOMContentLoaded', () => {
         attDashSessionGroupBy = 'slot';
         renderDashboardSessionWiseBreakdown();
     });
+    document.getElementById('btn-att-dash-sess-pdf')?.addEventListener('click', () => generateSessionWiseAttendancePdf());
+    document.getElementById('btn-att-sess-area-pdf')?.addEventListener('click', () => generateSessionWiseAttendancePdf());
     document.getElementById('btn-att-dash-sess-view-full')?.addEventListener('click', () => {
         switchAttendanceView('sessions');
         document.getElementById('attendance-sessions-area')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
+    function applyAttRangePresetAndReload(startDateVal, endDateVal, presetBtnId, presetType) {
+        currentAttPresetType = presetType;
+        const startDate = document.getElementById('attendance-start-date');
+        const endDate = document.getElementById('attendance-end-date');
+        if (startDate) startDate.value = startDateVal;
+        if (endDate) endDate.value = endDateVal;
+
+        document.getElementById('att-single-date-group').style.display = 'none';
+        document.getElementById('att-start-date-group').style.display = 'block';
+        document.getElementById('att-end-date-group').style.display = 'block';
+        setAttendanceRangeMode(true);
+        setActiveAttPreset(presetBtnId);
+        if (currentAttendanceViewMode === 'sessions') {
+            fetchAttendanceSessionsData();
+        } else if (attDashSessionExpanded && currentAttendanceViewMode !== 'consolidated') {
+            switchAttendanceView('sessions');
+        } else {
+            switchAttendanceView('consolidated');
+        }
+    }
+
     // Attendance Quick Date Range Presets
     document.getElementById('btn-att-preset-today')?.addEventListener('click', () => {
+        currentAttPresetType = 'daily';
         const today = getLocalTodayDateString();
         const singleDate = document.getElementById('attendance-date-picker');
         const startDate = document.getElementById('attendance-start-date');
@@ -4861,6 +4896,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('btn-att-preset-yesterday')?.addEventListener('click', () => {
+        currentAttPresetType = 'daily';
         const d = new Date();
         d.setDate(d.getDate() - 1);
         const yest = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -4886,6 +4922,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    document.getElementById('btn-att-preset-week')?.addEventListener('click', () => {
+        const { start, end } = getLocalWeekRange(0);
+        applyAttRangePresetAndReload(start, end, 'btn-att-preset-week', 'weekly');
+    });
+
+    document.getElementById('btn-att-preset-last-week')?.addEventListener('click', () => {
+        const { start, end } = getLocalWeekRange(-1);
+        applyAttRangePresetAndReload(start, end, 'btn-att-preset-last-week', 'weekly');
+    });
+
     document.getElementById('btn-att-preset-month')?.addEventListener('click', () => {
         const d = new Date();
         const y = d.getFullYear();
@@ -4893,22 +4939,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const startDateVal = `${y}-${String(m).padStart(2, '0')}-01`;
         const lastDay = new Date(y, m, 0).getDate();
         const endDateVal = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-
-        const startDate = document.getElementById('attendance-start-date');
-        const endDate = document.getElementById('attendance-end-date');
-        if (startDate) startDate.value = startDateVal;
-        if (endDate) endDate.value = endDateVal;
-
-        document.getElementById('att-single-date-group').style.display = 'none';
-        document.getElementById('att-start-date-group').style.display = 'block';
-        document.getElementById('att-end-date-group').style.display = 'block';
-        setAttendanceRangeMode(true);
-        setActiveAttPreset('btn-att-preset-month');
-        if (currentAttendanceViewMode === 'sessions') {
-            fetchAttendanceSessionsData();
-        } else {
-            switchAttendanceView('consolidated');
-        }
+        applyAttRangePresetAndReload(startDateVal, endDateVal, 'btn-att-preset-month', 'monthly');
     });
 
     document.getElementById('btn-att-preset-last-month')?.addEventListener('click', () => {
@@ -4920,22 +4951,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const startDateVal = `${y}-${String(m).padStart(2, '0')}-01`;
         const lastDay = new Date(y, m, 0).getDate();
         const endDateVal = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-
-        const startDate = document.getElementById('attendance-start-date');
-        const endDate = document.getElementById('attendance-end-date');
-        if (startDate) startDate.value = startDateVal;
-        if (endDate) endDate.value = endDateVal;
-
-        document.getElementById('att-single-date-group').style.display = 'none';
-        document.getElementById('att-start-date-group').style.display = 'block';
-        document.getElementById('att-end-date-group').style.display = 'block';
-        setAttendanceRangeMode(true);
-        setActiveAttPreset('btn-att-preset-last-month');
-        if (currentAttendanceViewMode === 'sessions') {
-            fetchAttendanceSessionsData();
-        } else {
-            switchAttendanceView('consolidated');
-        }
+        applyAttRangePresetAndReload(startDateVal, endDateVal, 'btn-att-preset-last-month', 'monthly');
     });
 
     document.getElementById('btn-att-toggle-custom')?.addEventListener('click', () => {
@@ -4945,26 +4961,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const isRangeVisible = startGrp && startGrp.style.display !== 'none';
 
         if (!isRangeVisible) {
-            singleGrp.style.display = 'none';
-            startGrp.style.display = 'block';
-            endGrp.style.display = 'block';
             const startDate = document.getElementById('attendance-start-date');
             const endDate = document.getElementById('attendance-end-date');
-            if (startDate && !startDate.value) {
+            const sVal = (startDate && startDate.value) ? startDate.value : (() => {
                 const d = new Date();
-                startDate.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-            }
-            if (endDate && !endDate.value) {
-                endDate.value = getLocalTodayDateString();
-            }
-            setActiveAttPreset('btn-att-toggle-custom');
-            setAttendanceRangeMode(true);
-            if (currentAttendanceViewMode === 'sessions') {
-                fetchAttendanceSessionsData();
-            } else {
-                switchAttendanceView('consolidated');
-            }
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+            })();
+            const eVal = (endDate && endDate.value) ? endDate.value : getLocalTodayDateString();
+            applyAttRangePresetAndReload(sVal, eVal, 'btn-att-toggle-custom', 'range');
         } else {
+            currentAttPresetType = 'daily';
             startGrp.style.display = 'none';
             endGrp.style.display = 'none';
             singleGrp.style.display = 'block';
@@ -4980,6 +4986,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Date change listeners
     document.getElementById('attendance-date-picker')?.addEventListener('change', (e) => {
+        currentAttPresetType = 'daily';
         currentAttendanceDate = e.target.value;
         const startDate = document.getElementById('attendance-start-date');
         const endDate = document.getElementById('attendance-end-date');
@@ -4995,6 +5002,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('attendance-start-date')?.addEventListener('change', () => {
+        currentAttPresetType = 'range';
         setActiveAttPreset('btn-att-toggle-custom');
         if (currentAttendanceViewMode === 'sessions') {
             fetchAttendanceSessionsData();
@@ -5003,6 +5011,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     document.getElementById('attendance-end-date')?.addEventListener('change', () => {
+        currentAttPresetType = 'range';
         setActiveAttPreset('btn-att-toggle-custom');
         if (currentAttendanceViewMode === 'sessions') {
             fetchAttendanceSessionsData();
@@ -5026,6 +5035,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Unified Export PDF button
     document.getElementById('btn-export-att-pdf')?.addEventListener('click', () => {
         if (attSessionsArea && attSessionsArea.style.display !== 'none') {
+            generateSessionWiseAttendancePdf();
+        } else if (attDashSessionExpanded && currentAttendanceViewMode !== 'consolidated' && currentAttendanceViewMode !== 'present') {
             generateSessionWiseAttendancePdf();
         } else if (attConsArea && attConsArea.style.display !== 'none') {
             generateConsolidatedAttendancePdf();
@@ -10254,7 +10265,7 @@ async function fetchReports() {
         const therapistFilter = document.getElementById('att-therapist-select')?.value || document.getElementById('att-cons-therapist-select')?.value || '';
         const ageFilter = document.getElementById('att-age-filter')?.value || document.getElementById('att-cons-age-filter')?.value || 'all';
 
-        let query = [];
+        let query = ['include_scheduled=true'];
         if (startDate) query.push('start_date=' + encodeURIComponent(startDate));
         if (endDate) query.push('end_date=' + encodeURIComponent(endDate));
         if (childId) query.push('child_id=' + encodeURIComponent(childId));
@@ -10331,7 +10342,7 @@ async function fetchReports() {
             sortedGroups.forEach((group, idx) => {
                 const totSessions = group.sessions.length;
                 const presSessions = group.sessions.filter(s => s.status === 'Present').length;
-                const absSessions = totSessions - presSessions;
+                const absSessions = group.sessions.filter(s => s.status === 'Absent').length;
                 const attRate = totSessions > 0 ? Math.round((presSessions / totSessions) * 100) : 0;
 
                 totSessionsAll += totSessions;
@@ -11010,8 +11021,8 @@ async function fetchReports() {
                     });
                 }
             } else {
-                // Multi-day date range mode: fetch all attendance report records
-                let query = [];
+                // Multi-day date range mode: fetch all attendance + scheduled records
+                let query = ['include_scheduled=true'];
                 if (startDate) query.push('start_date=' + encodeURIComponent(startDate));
                 if (endDate) query.push('end_date=' + encodeURIComponent(endDate));
                 if (childId) query.push('child_id=' + encodeURIComponent(childId));
@@ -11025,6 +11036,7 @@ async function fetchReports() {
                     sessionRows = data.map(item => ({
                         id: item.id,
                         attendance_id: item.id,
+                        schedule_id: item.schedule_id,
                         date: item.date,
                         child_id: item.child_id,
                         child_name: item.child_name || 'Child',
@@ -11239,17 +11251,27 @@ async function fetchReports() {
     }
 
     function generateSessionWiseAttendancePdf() {
+        const isRangeVisible = document.getElementById('att-start-date-group')?.style.display !== 'none';
+        const activeStart = isRangeVisible
+            ? (document.getElementById('attendance-start-date')?.value || '')
+            : (document.getElementById('attendance-date-picker')?.value || currentAttendanceDate || getLocalTodayDateString());
+        const activeEnd = isRangeVisible
+            ? (document.getElementById('attendance-end-date')?.value || '')
+            : activeStart;
+
         let data = window.currentSessionWiseAttendanceData;
-        if (!data || !data.rows || data.rows.length === 0) {
-            const list = window.currentAttendanceFilteredList || currentAttendanceList || [];
-            if (list.length > 0) {
-                const targetDate = document.getElementById('attendance-date-picker')?.value || currentAttendanceDate || getLocalTodayDateString();
-                const cutoffPassed = isScheduleCutoffPassed(targetDate);
-                const rows = list.map(item => ({
+        const cacheMatchesActiveRange = data && data.rows && data.rows.length > 0
+            && (data.startDate || '') === (activeStart || '')
+            && (data.endDate || '') === (activeEnd || '');
+
+        if (!cacheMatchesActiveRange) {
+            const breakdownCache = window.currentDashboardBreakdownSessions;
+            if (breakdownCache && Array.isArray(breakdownCache.rows) && breakdownCache.rows.length > 0) {
+                const rows = breakdownCache.rows.map(item => ({
                     id: item.attendance_id || item.id,
-                    attendance_id: item.attendance_id,
-                    schedule_id: item.id,
-                    date: item.date || targetDate,
+                    attendance_id: item.attendance_id || item.id,
+                    schedule_id: item.schedule_id,
+                    date: item.date || activeStart,
                     child_id: item.child_id,
                     child_name: item.child_name || 'Child',
                     child_admission_no: item.child_admission_no || '-',
@@ -11260,7 +11282,7 @@ async function fetchReports() {
                     therapy_type: item.therapy_type || '-',
                     sub_therapy: item.sub_therapy || '-',
                     therapist_name: item.therapist_name || '-',
-                    status: item.computed_status || item.attendance_status || (cutoffPassed ? 'Absent' : 'Pending')
+                    status: item.status || 'Present'
                 }));
                 const totalSess = rows.length;
                 const presSess = rows.filter(s => s.status === 'Present').length;
@@ -11268,21 +11290,62 @@ async function fetchReports() {
                 const pendSess = rows.filter(s => s.status === 'Pending').length;
                 const attRate = totalSess > 0 ? Math.round((presSess / totalSess) * 100) : 0;
                 data = {
-                    rows: rows,
+                    rows,
                     totalSessions: totalSess,
                     presentSessions: presSess,
                     absentSessions: absSess,
                     pendingSessions: pendSess,
                     overallRate: attRate,
-                    startDate: targetDate,
-                    endDate: targetDate,
-                    period: formatDisplayDate(targetDate)
+                    startDate: activeStart,
+                    endDate: activeEnd,
+                    period: breakdownCache.period || (activeStart === activeEnd ? formatDisplayDate(activeStart) : `${formatDisplayDate(activeStart)} to ${formatDisplayDate(activeEnd)}`)
                 };
                 window.currentSessionWiseAttendanceData = data;
+            } else {
+                const list = window.currentAttendanceFilteredList || currentAttendanceList || [];
+                if (list.length > 0) {
+                    const targetDate = activeStart || getLocalTodayDateString();
+                    const cutoffPassed = isScheduleCutoffPassed(targetDate);
+                    const rows = list.map(item => ({
+                        id: item.attendance_id || item.id,
+                        attendance_id: item.attendance_id,
+                        schedule_id: item.id,
+                        date: item.date || targetDate,
+                        child_id: item.child_id,
+                        child_name: item.child_name || 'Child',
+                        child_admission_no: item.child_admission_no || '-',
+                        child_dob: item.child_dob,
+                        child_age: item.child_age,
+                        child_is_autism: item.child_is_autism,
+                        time_slot: item.time_slot || '-',
+                        therapy_type: item.therapy_type || '-',
+                        sub_therapy: item.sub_therapy || '-',
+                        therapist_name: item.therapist_name || '-',
+                        status: item.computed_status || item.attendance_status || (cutoffPassed ? 'Absent' : 'Pending')
+                    }));
+                    const totalSess = rows.length;
+                    const presSess = rows.filter(s => s.status === 'Present').length;
+                    const absSess = rows.filter(s => s.status === 'Absent').length;
+                    const pendSess = rows.filter(s => s.status === 'Pending').length;
+                    const attRate = totalSess > 0 ? Math.round((presSess / totalSess) * 100) : 0;
+                    data = {
+                        rows,
+                        totalSessions: totalSess,
+                        presentSessions: presSess,
+                        absentSessions: absSess,
+                        pendingSessions: pendSess,
+                        overallRate: attRate,
+                        startDate: targetDate,
+                        endDate: targetDate,
+                        period: formatDisplayDate(targetDate)
+                    };
+                    window.currentSessionWiseAttendanceData = data;
+                }
             }
         }
+
         if (!data || !data.rows || data.rows.length === 0) {
-            showToast('No attendance records available for this date to export.', true);
+            showToast('No session-wise attendance records available for this period to export.', true);
             return;
         }
         if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -11302,6 +11365,20 @@ async function fetchReports() {
             const pageHeight = doc.internal.pageSize.getHeight(); // 210mm
             const margin = 12;
 
+            const isMultiDay = data.startDate && data.endDate && data.startDate !== data.endDate;
+            let reportLabel = 'DAILY';
+            let subTitle = 'DAILY SESSION-WISE ATTENDANCE REPORT';
+            if (currentAttPresetType === 'weekly') {
+                reportLabel = 'WEEKLY';
+                subTitle = 'WEEKLY SESSION-WISE ATTENDANCE REPORT';
+            } else if (currentAttPresetType === 'monthly') {
+                reportLabel = 'MONTHLY';
+                subTitle = 'MONTHLY SESSION-WISE ATTENDANCE REPORT';
+            } else if (isMultiDay) {
+                reportLabel = 'DATE_RANGE';
+                subTitle = 'SESSION-WISE ATTENDANCE REPORT (DATE RANGE)';
+            }
+
             // Center Header
             doc.setFillColor(30, 58, 138); // #1e3a8a
             doc.rect(0, 0, pageWidth, 22, 'F');
@@ -11314,14 +11391,20 @@ async function fetchReports() {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8.5);
             doc.setTextColor(219, 234, 254);
-            const isRange = data.startDate && data.endDate && data.startDate !== data.endDate;
-            const subTitle = isRange ? 'DETAILED SESSION-WISE ATTENDANCE REPORT' : 'DAILY ATTENDANCE & THERAPY SESSIONS REPORT';
             doc.text(subTitle, pageWidth / 2, 16, { align: 'center' });
 
-            // Meta row
+            // Meta row (Period + active filter tags)
+            const childSel = document.getElementById('att-child-select');
+            const therapistSel = document.getElementById('att-therapist-select');
+            const childLabel = (childSel && childSel.value && childSel.selectedOptions[0]) ? childSel.selectedOptions[0].textContent : '';
+            const therapistLabel = (therapistSel && therapistSel.value) ? therapistSel.value : '';
+            const metaParts = [`Period: ${data.period}`];
+            if (childLabel) metaParts.push(`Child: ${childLabel}`);
+            if (therapistLabel) metaParts.push(`Therapist: ${therapistLabel}`);
+
             doc.setFontSize(8);
             doc.setTextColor(71, 85, 105);
-            doc.text(`Period: ${data.period}`, margin, 28);
+            doc.text(metaParts.join('  |  '), margin, 28);
             doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - margin, 28, { align: 'right' });
 
             // KPI Cards row
@@ -11352,9 +11435,128 @@ async function fetchReports() {
                 doc.text(k.val, x + cardW / 2, kpiY + 9.5, { align: 'center' });
             });
 
-            // Table headers and body
+            // ── Section 1: Session-wise Summary Breakdown (By Therapy / Time Slot) ──
+            const groupBySlot = (typeof attDashSessionGroupBy !== 'undefined' && attDashSessionGroupBy === 'slot');
+            const summaryMap = new Map();
+            data.rows.forEach(r => {
+                const key = groupBySlot ? (r.time_slot || 'Unspecified Slot') : (r.therapy_type || 'General Therapy');
+                if (!summaryMap.has(key)) {
+                    summaryMap.set(key, { key, total: 0, present: 0, absent: 0, pending: 0, children: new Set(), therapists: new Set() });
+                }
+                const g = summaryMap.get(key);
+                g.total++;
+                const st = r.status || 'Pending';
+                if (st === 'Present') g.present++;
+                else if (st === 'Absent') g.absent++;
+                else g.pending++;
+                if (r.child_id) g.children.add(String(r.child_id));
+                if (r.therapist_name && r.therapist_name !== '-') g.therapists.add(r.therapist_name);
+            });
+
+            const sortedSummary = Array.from(summaryMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+            const summaryTitle = groupBySlot ? '1. SESSION-WISE SUMMARY BY TIME SLOT' : '1. SESSION-WISE SUMMARY BY THERAPY TYPE';
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(91, 33, 182);
+            doc.text(summaryTitle, margin, 50);
+
+            const sumHeaders = [['#', groupBySlot ? 'Time Slot' : 'Session / Therapy Type', 'Therapist(s)', 'Children', 'Total', 'Present', 'Absent', 'Pending', 'Att. Rate']];
+            const sumBody = sortedSummary.map((g, idx) => {
+                const rate = g.total > 0 ? Math.round((g.present / g.total) * 100) : 0;
+                return [
+                    String(idx + 1),
+                    g.key,
+                    Array.from(g.therapists).join(', ') || '-',
+                    String(g.children.size),
+                    String(g.total),
+                    String(g.present),
+                    String(g.absent),
+                    String(g.pending),
+                    `${rate}%`
+                ];
+            });
+            sumBody.push([
+                '',
+                `TOTALS (${sortedSummary.length} ${groupBySlot ? 'Slots' : 'Therapies'})`,
+                '-',
+                '-',
+                String(data.totalSessions),
+                String(data.presentSessions),
+                String(data.absentSessions),
+                String(data.pendingSessions),
+                `${data.overallRate}%`
+            ]);
+
+            doc.autoTable({
+                startY: 53,
+                head: sumHeaders,
+                body: sumBody,
+                margin: { left: margin, right: margin, bottom: 20 },
+                theme: 'grid',
+                styles: {
+                    fontSize: 7.5,
+                    cellPadding: 2,
+                    overflow: 'linebreak',
+                    textColor: [30, 41, 59]
+                },
+                headStyles: {
+                    fillColor: [91, 33, 182],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 10 },
+                    1: { halign: 'left', cellWidth: 48, fontStyle: 'bold' },
+                    2: { halign: 'left', cellWidth: 85 },
+                    3: { halign: 'center', cellWidth: 20 },
+                    4: { halign: 'center', cellWidth: 20 },
+                    5: { halign: 'center', cellWidth: 22 },
+                    6: { halign: 'center', cellWidth: 22 },
+                    7: { halign: 'center', cellWidth: 22 },
+                    8: { halign: 'center', cellWidth: 24 }
+                },
+                didParseCell: (hookData) => {
+                    if (hookData.section === 'body') {
+                        if (hookData.row.index === sumBody.length - 1) {
+                            hookData.cell.styles.fontStyle = 'bold';
+                            hookData.cell.styles.fillColor = [245, 243, 255];
+                            hookData.cell.styles.textColor = [76, 29, 149];
+                        } else {
+                            if (hookData.column.index === 5) hookData.cell.styles.textColor = [22, 101, 52];
+                            if (hookData.column.index === 6) hookData.cell.styles.textColor = [185, 28, 28];
+                            if (hookData.column.index === 7) hookData.cell.styles.textColor = [180, 83, 9];
+                            if (hookData.column.index === 8) hookData.cell.styles.fontStyle = 'bold';
+                        }
+                    }
+                },
+                didDrawPage: (pageData) => {
+                    doc.setFontSize(7);
+                    doc.setTextColor(148, 163, 184);
+                    doc.text(`Page ${pageData.pageNumber}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
+                    doc.text('Child Development & Early Intervention Centre — Session-wise Attendance Report', margin, pageHeight - 6);
+                }
+            });
+
+            // ── Section 2: Detailed Session-by-Session Records ──
+            let detailTitleY = doc.lastAutoTable.finalY + 9;
+            if (detailTitleY + 28 > pageHeight - 15) {
+                doc.addPage();
+                detailTitleY = 18;
+            }
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(30, 58, 138);
+            doc.text('2. DETAILED SESSION-BY-SESSION ATTENDANCE RECORDS', margin, detailTitleY);
+
+            const sortedDetailRows = data.rows.slice().sort((a, b) => {
+                if ((a.date || '') !== (b.date || '')) return (b.date || '').localeCompare(a.date || '');
+                if ((a.time_slot || '') !== (b.time_slot || '')) return (a.time_slot || '').localeCompare(b.time_slot || '');
+                return (a.child_name || '').localeCompare(b.child_name || '');
+            });
+
             const headers = [['#', 'Date', 'Adm No', 'Child Name', 'Category', 'Time Slot', 'Therapy', 'Sub-Therapy', 'Therapist', 'Status']];
-            const tableBody = data.rows.map((r, idx) => {
+            const tableBody = sortedDetailRows.map((r, idx) => {
                 let cat = '8+ (TH)';
                 if (r.child_is_autism) cat = 'Autism (ASD)';
                 else if (r.child_age !== null && r.child_age < 8) cat = 'Under 8 (EIC)';
@@ -11373,7 +11575,7 @@ async function fetchReports() {
             });
 
             doc.autoTable({
-                startY: 48,
+                startY: detailTitleY + 3,
                 head: headers,
                 body: tableBody,
                 margin: { left: margin, right: margin, bottom: 25 },
@@ -11420,7 +11622,7 @@ async function fetchReports() {
                     doc.setFontSize(7);
                     doc.setTextColor(148, 163, 184);
                     doc.text(`Page ${pageData.pageNumber}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
-                    doc.text('Child Development & Early Intervention Centre — Attendance Report', margin, pageHeight - 6);
+                    doc.text('Child Development & Early Intervention Centre — Session-wise Attendance Report', margin, pageHeight - 6);
                 }
             });
 
@@ -11447,14 +11649,19 @@ async function fetchReports() {
             doc.line(rightSigX, sigY + 8, pageWidth - margin, sigY + 8);
             doc.text('Centre In-charge / Director', rightSigX, sigY + 12);
 
-            const filename = (data.startDate && data.endDate && data.startDate === data.endDate)
-                ? `Daily_Attendance_${data.startDate}.pdf`
-                : `Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            let filename = `Daily_Session_Wise_Attendance_${data.startDate || 'all'}.pdf`;
+            if (reportLabel === 'WEEKLY') {
+                filename = `Weekly_Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            } else if (reportLabel === 'MONTHLY') {
+                filename = `Monthly_Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            } else if (isMultiDay) {
+                filename = `Session_Wise_Attendance_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            }
             saveAndOpenPdf(doc, filename);
-            showToast('Attendance Report PDF opened & downloaded!');
+            showToast(`${reportLabel === 'DAILY' ? 'Daily' : (reportLabel === 'WEEKLY' ? 'Weekly' : (reportLabel === 'MONTHLY' ? 'Monthly' : 'Date Range'))} Session-wise Attendance PDF opened & downloaded!`);
         } catch (err) {
             console.error('Session-wise PDF error:', err);
-            showToast('Error generating Attendance PDF', true);
+            showToast('Error generating Session-wise Attendance PDF', true);
         }
     }
 
