@@ -4931,6 +4931,8 @@ document.addEventListener('DOMContentLoaded', () => {
         renderDashboardSessionWiseBreakdown();
     });
     document.getElementById('btn-att-dash-sess-pdf')?.addEventListener('click', () => generateSessionWiseAttendancePdf());
+    document.getElementById('btn-att-dash-summary-pdf')?.addEventListener('click', () => generateDashboardSummaryOnlyPdf());
+    document.getElementById('btn-export-att-summary-dashboard-pdf')?.addEventListener('click', () => generateDashboardSummaryOnlyPdf());
     document.getElementById('btn-att-sess-area-pdf')?.addEventListener('click', () => generateSessionWiseAttendancePdf());
     document.getElementById('btn-att-dash-sess-view-full')?.addEventListener('click', () => {
         switchAttendanceView('sessions');
@@ -11339,7 +11341,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function generateSessionWiseAttendancePdf() {
+    function getActiveSessionWiseAttendanceData() {
         const isRangeVisible = document.getElementById('att-start-date-group')?.style.display !== 'none';
         const activeStart = isRangeVisible
             ? (document.getElementById('attendance-start-date')?.value || '')
@@ -11432,6 +11434,327 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         }
+        return data;
+    }
+
+    function generateDashboardSummaryOnlyPdf() {
+        const data = getActiveSessionWiseAttendanceData();
+        if (!data || !data.rows || data.rows.length === 0) {
+            showToast('No attendance summary records available for this period to export.', true);
+            return;
+        }
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+            showToast('PDF generator library is still loading, please retry in a moment', true);
+            return;
+        }
+
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            const pageWidth = doc.internal.pageSize.getWidth(); // 210mm
+            const pageHeight = doc.internal.pageSize.getHeight(); // 297mm
+            const margin = 12;
+
+            const isMultiDay = data.startDate && data.endDate && data.startDate !== data.endDate;
+            let reportLabel = 'DAILY';
+            let subTitle = 'ATTENDANCE REPORT — SESSION-WISE SUMMARY';
+            if (currentAttPresetType === 'weekly') {
+                reportLabel = 'WEEKLY';
+                subTitle = 'WEEKLY ATTENDANCE — SESSION-WISE SUMMARY';
+            } else if (currentAttPresetType === 'monthly') {
+                reportLabel = 'MONTHLY';
+                subTitle = 'MONTHLY ATTENDANCE — SESSION-WISE SUMMARY';
+            } else if (isMultiDay) {
+                reportLabel = 'DATE_RANGE';
+                subTitle = 'ATTENDANCE SUMMARY (DATE RANGE)';
+            }
+
+            // Header Banner
+            doc.setFillColor(30, 58, 138); // #1e3a8a
+            doc.rect(0, 0, pageWidth, 22, 'F');
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(255, 255, 255);
+            doc.text('CHILD DEVELOPMENT & EARLY INTERVENTION CENTRE', pageWidth / 2, 9, { align: 'center' });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(219, 234, 254);
+            doc.text(subTitle, pageWidth / 2, 16, { align: 'center' });
+
+            // Meta Row
+            const childSel = document.getElementById('att-child-select');
+            const therapistSel = document.getElementById('att-therapist-select');
+            const childLabel = (childSel && childSel.value && childSel.selectedOptions[0]) ? childSel.selectedOptions[0].textContent : '';
+            const therapistLabel = (therapistSel && therapistSel.value) ? therapistSel.value : '';
+            const metaParts = [`Period: ${data.period}`];
+            if (childLabel) metaParts.push(`Child: ${childLabel}`);
+            if (therapistLabel) metaParts.push(`Therapist: ${therapistLabel}`);
+
+            doc.setFontSize(8);
+            doc.setTextColor(71, 85, 105);
+            doc.text(metaParts.join('  |  '), margin, 28);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - margin, 28, { align: 'right' });
+
+            // Compute child & group stats directly from active rows
+            const allChildren = new Set();
+            const presentChildren = new Set();
+            const groupMode = (typeof attDashSessionGroupBy !== 'undefined') ? attDashSessionGroupBy : 'therapy';
+            const groupMap = new Map();
+
+            data.rows.forEach(r => {
+                const cid = r.child_id ? String(r.child_id) : (r.child_name || '');
+                if (cid) {
+                    allChildren.add(cid);
+                    if (r.status === 'Present') presentChildren.add(cid);
+                }
+                const key = groupMode === 'slot'
+                    ? (r.time_slot || 'Unspecified Slot')
+                    : (groupMode === 'therapist'
+                        ? ((r.therapist_name && r.therapist_name !== '-') ? r.therapist_name : 'Unassigned')
+                        : (r.therapy_type || 'General Therapy'));
+                if (!groupMap.has(key)) {
+                    groupMap.set(key, { key, total: 0, present: 0, absent: 0, pending: 0, children: new Set(), therapists: new Set(), therapies: new Set(), rows: [] });
+                }
+                const g = groupMap.get(key);
+                g.rows.push(r);
+                g.total++;
+                const st = r.status || 'Pending';
+                if (st === 'Present') g.present++;
+                else if (st === 'Absent') g.absent++;
+                else g.pending++;
+                if (cid) g.children.add(cid);
+                if (r.therapist_name && r.therapist_name !== '-') g.therapists.add(r.therapist_name);
+                if (r.therapy_type && r.therapy_type !== '-') g.therapies.add(r.therapy_type);
+            });
+
+            const distinctTherapiesCount = new Set(data.rows.map(r => (r.therapy_type || 'General').trim()).filter(Boolean)).size;
+
+            // 7 Dashboard KPI Cards matching the screenshot
+            const kpiY = 32;
+            const kpiGap = 2.5;
+            const kpiW = (pageWidth - (margin * 2) - (6 * kpiGap)) / 7;
+            const kpiH = 14;
+            const kpis = [
+                { label: isMultiDay ? 'ENROLLED' : 'SCHEDULED', sub: 'CHILDREN', val: String(allChildren.size), color: [2, 132, 199] },
+                { label: 'CHILDREN', sub: 'PRESENT', val: `${presentChildren.size} / ${allChildren.size}`, color: [22, 163, 74] },
+                { label: 'TOTAL', sub: 'SESSIONS', val: String(data.totalSessions), color: [30, 58, 138] },
+                { label: 'PRESENT', sub: 'SESSIONS', val: String(data.presentSessions), color: [22, 163, 74] },
+                { label: 'ABSENT', sub: 'SESSIONS', val: String(data.absentSessions), color: [220, 38, 38] },
+                { label: 'ATTENDANCE', sub: 'RATE', val: `${data.overallRate}%`, color: [2, 132, 199] },
+                { label: 'SESSION-WISE', sub: 'ATTENDANCE', val: String(distinctTherapiesCount), color: [124, 58, 237] }
+            ];
+
+            kpis.forEach((k, i) => {
+                const x = margin + i * (kpiW + kpiGap);
+                doc.setFillColor(i === 6 ? 250 : 248, i === 6 ? 245 : 250, i === 6 ? 255 : 252);
+                doc.setDrawColor(i === 6 ? 124 : 203, i === 6 ? 58 : 213, i === 6 ? 237 : 225);
+                doc.roundedRect(x, kpiY, kpiW, kpiH, 1.8, 1.8, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(5.2);
+                doc.setTextColor(100, 116, 139);
+                doc.text(k.label, x + kpiW / 2, kpiY + 3.6, { align: 'center' });
+                doc.text(k.sub, x + kpiW / 2, kpiY + 6.2, { align: 'center' });
+
+                doc.setFontSize(9.5);
+                doc.setTextColor(k.color[0], k.color[1], k.color[2]);
+                doc.text(k.val, x + kpiW / 2, kpiY + 11.8, { align: 'center' });
+            });
+
+            // Breakdown Table Section Title
+            const sortedGroups = Array.from(groupMap.values()).sort((a, b) => {
+                if (a.key === 'Unassigned' && b.key !== 'Unassigned') return 1;
+                if (b.key === 'Unassigned' && a.key !== 'Unassigned') return -1;
+                return a.key.localeCompare(b.key);
+            });
+
+            const modeLabel = groupMode === 'slot'
+                ? 'By Time Slot'
+                : (groupMode === 'therapist' ? 'By Therapist' : 'By Therapy');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(91, 33, 182);
+            doc.text(`Session-wise Attendance Breakdown (${modeLabel})`, margin, 53);
+
+            const mainColHeading = groupMode === 'slot'
+                ? 'Time Slot'
+                : (groupMode === 'therapist' ? 'Therapist' : 'Session / Therapy Type');
+
+            const sumBody = [];
+            sortedGroups.forEach((g, idx) => {
+                const rate = g.total > 0 ? Math.round((g.present / g.total) * 100) : 0;
+                const secondary = groupMode === 'therapist'
+                    ? Array.from(g.therapies).join(', ')
+                    : Array.from(g.therapists).join(', ');
+                const titleText = secondary ? `${g.key}\n${secondary}` : g.key;
+
+                sumBody.push([
+                    String(idx + 1),
+                    titleText,
+                    String(g.children.size),
+                    String(g.total),
+                    String(g.present),
+                    String(g.absent),
+                    String(g.pending),
+                    `${rate}%`
+                ]);
+
+                if (groupMode === 'therapy' || groupMode === 'therapist') {
+                    const nestedMap = new Map();
+                    g.rows.forEach(r => {
+                        const nKey = groupMode === 'therapy'
+                            ? ((r.therapist_name && r.therapist_name !== '-') ? r.therapist_name : 'Unassigned')
+                            : (r.therapy_type || 'General Therapy');
+                        if (!nestedMap.has(nKey)) nestedMap.set(nKey, { total: 0, present: 0, absent: 0, pending: 0, children: new Set() });
+                        const ns = nestedMap.get(nKey);
+                        ns.total++;
+                        const st = r.status || 'Pending';
+                        if (st === 'Present') ns.present++;
+                        else if (st === 'Absent') ns.absent++;
+                        else ns.pending++;
+                        if (r.child_id) ns.children.add(String(r.child_id));
+                    });
+                    const sortedNested = Array.from(nestedMap.entries()).sort((a, b) => {
+                        if (a[0] === 'Unassigned' && b[0] !== 'Unassigned') return 1;
+                        if (b[0] === 'Unassigned' && a[0] !== 'Unassigned') return -1;
+                        return a[0].localeCompare(b[0]);
+                    });
+                    const shouldShowNested = sortedNested.length > 1 || (groupMode === 'therapy' && sortedNested.length === 1 && sortedNested[0][0] !== 'Unassigned');
+                    if (shouldShowNested) {
+                        sortedNested.forEach(([nName, ns]) => {
+                            const nRate = ns.total > 0 ? Math.round((ns.present / ns.total) * 100) : 0;
+                            sumBody.push([
+                                '',
+                                `    -> ${nName}`,
+                                String(ns.children.size),
+                                String(ns.total),
+                                String(ns.present),
+                                String(ns.absent),
+                                String(ns.pending),
+                                `${nRate}%`
+                            ]);
+                        });
+                    }
+                }
+            });
+
+            const unitLabel = groupMode === 'slot' ? 'Slots' : (groupMode === 'therapist' ? 'Therapists' : 'Therapies');
+            sumBody.push([
+                '',
+                `TOTALS (${sortedGroups.length} ${unitLabel}):`,
+                '-',
+                String(data.totalSessions),
+                String(data.presentSessions),
+                String(data.absentSessions),
+                String(data.pendingSessions),
+                `Overall: ${data.overallRate}%`
+            ]);
+
+            doc.autoTable({
+                startY: 56,
+                head: [['#', mainColHeading, 'Children', 'Total', 'Present', 'Absent', 'Pending', 'Attendance Rate']],
+                body: sumBody,
+                margin: { left: margin, right: margin, bottom: 24 },
+                theme: 'grid',
+                styles: {
+                    fontSize: 8,
+                    cellPadding: 2.5,
+                    overflow: 'linebreak',
+                    textColor: [30, 41, 59],
+                    valign: 'middle'
+                },
+                headStyles: {
+                    fillColor: [245, 243, 255],
+                    textColor: [76, 29, 149],
+                    fontStyle: 'bold',
+                    halign: 'center',
+                    lineColor: [221, 214, 254],
+                    lineWidth: 0.3
+                },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 9 },
+                    1: { halign: 'left', cellWidth: 67, fontStyle: 'bold' },
+                    2: { halign: 'center', cellWidth: 20, textColor: [2, 132, 199], fontStyle: 'bold' },
+                    3: { halign: 'center', cellWidth: 18, fontStyle: 'bold' },
+                    4: { halign: 'center', cellWidth: 18, textColor: [22, 101, 52], fontStyle: 'bold' },
+                    5: { halign: 'center', cellWidth: 18, textColor: [185, 28, 28], fontStyle: 'bold' },
+                    6: { halign: 'center', cellWidth: 18, textColor: [180, 83, 9], fontStyle: 'bold' },
+                    7: { halign: 'center', cellWidth: 18, fontStyle: 'bold' }
+                },
+                didParseCell: (hookData) => {
+                    if (hookData.section === 'body') {
+                        const isTotal = hookData.row.index === sumBody.length - 1;
+                        const isSubRow = !isTotal && sumBody[hookData.row.index]?.[0] === '';
+                        if (isTotal) {
+                            hookData.cell.styles.fontStyle = 'bold';
+                            hookData.cell.styles.fillColor = [248, 250, 252];
+                            hookData.cell.styles.textColor = [30, 58, 138];
+                        } else if (isSubRow) {
+                            hookData.cell.styles.fillColor = [252, 252, 253];
+                            hookData.cell.styles.fontSize = 7.5;
+                            if (hookData.column.index === 1) {
+                                hookData.cell.styles.fontStyle = 'normal';
+                                hookData.cell.styles.textColor = [51, 65, 85];
+                            }
+                        }
+                    }
+                },
+                didDrawPage: (pageData) => {
+                    doc.setFontSize(7);
+                    doc.setTextColor(148, 163, 184);
+                    doc.text(`Page ${pageData.pageNumber}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
+                    doc.text('Child Development & Early Intervention Centre — Session-wise Attendance Summary', margin, pageHeight - 6);
+                }
+            });
+
+            // Signatures block
+            let sigY = doc.lastAutoTable.finalY + 14;
+            if (sigY + 22 > pageHeight - 10) {
+                doc.addPage();
+                sigY = 20;
+            }
+
+            const sigLineWidth = 55;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+
+            doc.text('Prepared By:', margin, sigY);
+            doc.setDrawColor(148, 163, 184);
+            doc.setLineWidth(0.3);
+            doc.line(margin, sigY + 9, margin + sigLineWidth, sigY + 9);
+            doc.text('Clinical Administrator / Staff', margin, sigY + 13);
+
+            const rightSigX = pageWidth - margin - sigLineWidth;
+            doc.text('Authorized Signatory:', rightSigX, sigY);
+            doc.line(rightSigX, sigY + 9, pageWidth - margin, sigY + 9);
+            doc.text('Centre In-charge / Director', rightSigX, sigY + 13);
+
+            let filename = `Attendance_Summary_${data.startDate || 'all'}.pdf`;
+            if (reportLabel === 'WEEKLY') {
+                filename = `Weekly_Attendance_Summary_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            } else if (reportLabel === 'MONTHLY') {
+                filename = `Monthly_Attendance_Summary_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            } else if (isMultiDay) {
+                filename = `Attendance_Summary_${data.startDate || 'all'}_to_${data.endDate || 'all'}.pdf`;
+            }
+            saveAndOpenPdf(doc, filename);
+            showToast('Attendance Summary PDF opened & downloaded!');
+        } catch (err) {
+            console.error('Summary PDF error:', err);
+            showToast('Error generating Attendance Summary PDF', true);
+        }
+    }
+
+    function generateSessionWiseAttendancePdf() {
+        const data = getActiveSessionWiseAttendanceData();
 
         if (!data || !data.rows || data.rows.length === 0) {
             showToast('No session-wise attendance records available for this period to export.', true);

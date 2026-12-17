@@ -1,11 +1,11 @@
-const CACHE_NAME = 'corc-v65';
+const CACHE_NAME = 'corc-v66';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/styles.css',
-  '/styles.css?v=65',
+  '/styles.css?v=66',
   '/app.js',
-  '/app.js?v=65',
+  '/app.js?v=66',
   '/logo.jpg',
   '/manifest.json'
 ];

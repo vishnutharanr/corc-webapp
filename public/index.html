@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css?v=65">
+    <link rel="stylesheet" href="styles.css?v=66">
 </head>
 
 <body>
@@ -4523,7 +4523,8 @@
                             <button type="button" id="btn-att-dash-group-therapy" class="btn-sm btn-primary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; cursor: pointer;">By Therapy</button>
                             <button type="button" id="btn-att-dash-group-therapist" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #fff; cursor: pointer;">By Therapist</button>
                             <button type="button" id="btn-att-dash-group-slot" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #fff; cursor: pointer;">By Time Slot</button>
-                            <button type="button" id="btn-att-dash-sess-pdf" class="btn-sm btn-primary" style="padding: 4px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; background: #5b21b6; border-color: #5b21b6; color: #fff; cursor: pointer;" title="Export Session-wise Attendance PDF (Daily, Weekly, Monthly, or Custom Date Range)">📄 Export Session PDF</button>
+                            <button type="button" id="btn-att-dash-sess-pdf" class="btn-sm btn-primary" style="padding: 4px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; background: #5b21b6; border-color: #5b21b6; color: #fff; cursor: pointer;" title="Export Full Session-wise Attendance PDF (Summary + Detailed Records)">📄 Export Session PDF</button>
+                            <button type="button" id="btn-att-dash-summary-pdf" class="btn-sm btn-primary" style="padding: 4px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; background: #0f766e; border-color: #0f766e; color: #fff; cursor: pointer;" title="Export Only Dashboard KPIs & Session-wise Summary Breakdown PDF">📊 Export Summary PDF</button>
                             <button type="button" id="btn-att-dash-sess-view-full" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #eff6ff; color: #1e40af; border-color: #bfdbfe; cursor: pointer;">📝 Full Session Table ↗</button>
                             <button type="button" id="btn-att-dash-sess-collapse" class="btn-sm btn-secondary" style="padding: 4px 10px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #fff; cursor: pointer;">▲ Collapse</button>
                         </div>
@@ -4598,6 +4599,9 @@
                     </button>
                     <button type="button" id="btn-export-att-pdf" class="btn-primary" style="background: #1e3a8a; border-color: #1e3a8a; color: #fff; font-weight: 600;" title="Export Attendance Report PDF">
                         📊 Export PDF
+                    </button>
+                    <button type="button" id="btn-export-att-summary-dashboard-pdf" class="btn-primary" style="background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 600;" title="Export Session-wise Attendance Summary PDF (Dashboard KPIs & Breakdown Only)">
+                        📋 Export Summary PDF
                     </button>
                     <button type="button" id="btn-export-att-csv" class="btn-secondary" style="margin-left: auto;">📥 Export CSV</button>
                     <button type="button" id="btn-print-attendance" class="btn-secondary">🖨 Print Sheet</button>
@@ -5780,7 +5784,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="app.js?v=65"></script>
+    <script src="app.js?v=66"></script>
 </body>
 
 </html>
