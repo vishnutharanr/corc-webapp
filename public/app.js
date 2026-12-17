@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── Global Fetch Interceptor (JWT Auth & Auto 401 Handling) ──
     const originalFetch = window.fetch;
-    window.fetch = async function(url, options = {}) {
+    window.fetch = async function (url, options = {}) {
         options = options || {};
         options.headers = options.headers || {};
         const token = localStorage.getItem('authToken');
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             if (loginScreen) loginScreen.style.display = 'none';
             if (appContainer) appContainer.style.display = 'flex';
-            
+
             // Populate user badge in sidebar and top header
             const u = JSON.parse(localStorage.getItem('currentUser') || '{}');
             const roleLabels = {
@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isStaff = userRole === 'staff' || userRole === 'staff8' || userRole === 'autism' || userRole === 'asd';
         const isAsd = userRole === 'autism' || userRole === 'asd';
         const isGeneralStaff = userRole === 'staff' || userRole === 'staff8';
-        
+
         document.querySelectorAll('.admin-only-filter').forEach(el => {
             if (userRole === 'admin') {
                 el.style.display = (el.tagName === 'DIV' || el.tagName === 'LI') ? 'flex' : 'inline-block';
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
             styleEl.id = 'role-styles';
             document.head.appendChild(styleEl);
         }
-        
+
         if (isStaff) {
             styleEl.textContent = `
                 .btn-edit-sm, .btn-delete-sm, .btn-delete-folder, .btn-notice-edit, .btn-notice-delete {
@@ -556,10 +556,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ── Active Child Banner ──────────────────────────────────
-    const banner      = document.getElementById('active-child-banner');
-    const bannerName  = document.getElementById('active-child-name');
-    const btnNew      = document.getElementById('btn-new-child');
-    const btnClear    = document.getElementById('btn-clear-child');
+    const banner = document.getElementById('active-child-banner');
+    const bannerName = document.getElementById('active-child-name');
+    const btnNew = document.getElementById('btn-new-child');
+    const btnClear = document.getElementById('btn-clear-child');
 
     function setActiveChild(child, rapidData) {
         activeChild = child;
@@ -597,12 +597,12 @@ document.addEventListener('DOMContentLoaded', () => {
             // Show meta details from child profile + rapid assessment data
             const rd = activeChild._consultationData || activeChild._rapidData || {};
             const metaParts = [];
-            if (activeChild.admission_no)   metaParts.push('Adm #' + activeChild.admission_no);
-            if (activeChild.sex || rd.sex)  metaParts.push(activeChild.sex || rd.sex);
-            if (activeChild.dob)            metaParts.push('DOB ' + activeChild.dob);
-            if (rd.age)                     metaParts.push('Age ' + rd.age);
-            if (activeChild.mobile)         metaParts.push('📱 ' + activeChild.mobile);
-            if (rd.diagnosis)               metaParts.push('Dx: ' + rd.diagnosis);
+            if (activeChild.admission_no) metaParts.push('Adm #' + activeChild.admission_no);
+            if (activeChild.sex || rd.sex) metaParts.push(activeChild.sex || rd.sex);
+            if (activeChild.dob) metaParts.push('DOB ' + activeChild.dob);
+            if (rd.age) metaParts.push('Age ' + rd.age);
+            if (activeChild.mobile) metaParts.push('📱 ' + activeChild.mobile);
+            if (rd.diagnosis) metaParts.push('Dx: ' + rd.diagnosis);
             let metaEl = document.getElementById('active-child-meta');
             if (!metaEl) {
                 metaEl = document.createElement('small');
@@ -711,31 +711,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const fills = [
-            ['input[name="child_name"]',              activeChild.name || ''],
-            ['input[name="admission_no"]',            activeChild.admission_no || ''],
-            ['select[name="sex"]',                    activeChild.sex || rd.sex || ''],
-            ['input[name="dob"]',                     activeChild.dob || rd.dob || ''],
-            ['input[name="age"]',                     ageVal],
-            ['textarea[name="address"]',              rd.address || ''],
-            ['textarea[name="medical_history_dev"]',  rd.medical_history || ''],
-            ['textarea[name="previous_therapies"]',   rd.medical_history || ''],
-            ['textarea[name="parent_expectations"]',  rd.symptoms || ''],
-            ['input[name="parent_expectations"]',     rd.symptoms || ''],
+            ['input[name="child_name"]', activeChild.name || ''],
+            ['input[name="admission_no"]', activeChild.admission_no || ''],
+            ['select[name="sex"]', activeChild.sex || rd.sex || ''],
+            ['input[name="dob"]', activeChild.dob || rd.dob || ''],
+            ['input[name="age"]', ageVal],
+            ['textarea[name="address"]', rd.address || ''],
+            ['textarea[name="medical_history_dev"]', rd.medical_history || ''],
+            ['textarea[name="previous_therapies"]', rd.medical_history || ''],
+            ['textarea[name="parent_expectations"]', rd.symptoms || ''],
+            ['input[name="parent_expectations"]', rd.symptoms || ''],
             ['textarea[name="available_aids_appliances"]', rd.po_observation || ''],
-            ['input[name="dev_diagnosis"]',           rd.diagnosis || ''],
-            ['input[name="father_contact"]',          activeChild.mobile || rd.father_contact || rd.mobile || ''],
-            ['input[name="mother_contact"]',          rd.mother_contact || activeChild.mobile || rd.mobile || ''],
-            ['input[name="informant"]',               rd.informant || ''],
-            ['select[name="relationship"]',           rd.relationship || ''],
-            ['input[name="perinatal_others"]',        rd.birth_history || ''],
-            ['input[name="height"]',                  rd.height || ''],
-            ['input[name="weight"]',                  rd.weight || ''],
-            ['input[name="bmi"]',                     rd.bmi || ''],
-            ['input[name="head_circ"]',               rd.head_circ || ''],
-            ['input[name="chest_circ"]',              rd.chest_circ || ''],
-            ['input[name="muac_r"]',                  rd.muac_r || ''],
-            ['input[name="muac_l"]',                  rd.muac_l || ''],
-            ['select[name="type_of_birth"]',          rd.type_of_birth || '']
+            ['input[name="dev_diagnosis"]', rd.diagnosis || ''],
+            ['input[name="father_contact"]', activeChild.mobile || rd.father_contact || rd.mobile || ''],
+            ['input[name="mother_contact"]', rd.mother_contact || activeChild.mobile || rd.mobile || ''],
+            ['input[name="informant"]', rd.informant || ''],
+            ['select[name="relationship"]', rd.relationship || ''],
+            ['input[name="perinatal_others"]', rd.birth_history || ''],
+            ['input[name="height"]', rd.height || ''],
+            ['input[name="weight"]', rd.weight || ''],
+            ['input[name="bmi"]', rd.bmi || ''],
+            ['input[name="head_circ"]', rd.head_circ || ''],
+            ['input[name="chest_circ"]', rd.chest_circ || ''],
+            ['input[name="muac_r"]', rd.muac_r || ''],
+            ['input[name="muac_l"]', rd.muac_l || ''],
+            ['select[name="type_of_birth"]', rd.type_of_birth || '']
         ];
 
         let populatedCount = 0;
@@ -761,7 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const val = data[key];
             const elements = form.querySelectorAll(`[name="${key}"]`);
             if (!elements.length) return;
-            
+
             elements.forEach(el => {
                 if (el.type === 'radio') {
                     el.checked = (el.value === val);
@@ -1210,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const primeRapidAdmissionNo = primeConsultationAdmissionNo;
 
-    const updateConsultationDobAndAge = async function() {
+    const updateConsultationDobAndAge = async function () {
         const val = document.getElementById('consultation-dob')?.value;
         if (!val) return;
         const birth = new Date(val);
@@ -1231,7 +1231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Only calculate static age when creating a new consultation (or if static age is not yet recorded)
         // If an existing child already has a permanent static age, DO NOT overwrite it!
         const existingStaticAge = (activeChild && (activeChild.age_at_creation || activeChild.age)) ||
-                                 (currentEditingAssessments['Consultation Form'] && ageAtCreationInp?.value);
+            (currentEditingAssessments['Consultation Form'] && ageAtCreationInp?.value);
         if (!existingStaticAge || !ageAtCreationInp?.value) {
             if (ageAtCreationInp && calculatedAgeAtDate) ageAtCreationInp.value = calculatedAgeAtDate;
             if (ageInp && calculatedAgeAtDate) ageInp.value = calculatedAgeAtDate;
@@ -1258,7 +1258,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('consultation-dob')?.addEventListener('input', updateConsultationDobAndAge);
     document.querySelector('#form-consultation input[name="assessment_date"]')?.addEventListener('change', updateConsultationDobAndAge);
 
-    const updateDevDobAndAge = function() {
+    const updateDevDobAndAge = function () {
         const val = document.getElementById('dev-dob')?.value || document.querySelector('#form-development input[name="dob"]')?.value;
         if (!val) return;
         const curAgeInp = document.getElementById('dev-current-age');
@@ -1310,19 +1310,19 @@ document.addEventListener('DOMContentLoaded', () => {
     prefillFromActive();
 
     // ── Photo Upload ─────────────────────────────────────────
-    const devPhotoInput    = document.getElementById('dev-photo');
-    const devPhotoPreview  = document.getElementById('dev-photo-preview');
-    const devPhotoBase64   = document.getElementById('dev-photo-base64');
+    const devPhotoInput = document.getElementById('dev-photo');
+    const devPhotoPreview = document.getElementById('dev-photo-preview');
+    const devPhotoBase64 = document.getElementById('dev-photo-base64');
     const photoPlaceholder = document.getElementById('photo-placeholder');
 
     if (devPhotoInput) {
-        devPhotoInput.addEventListener('change', function() {
+        devPhotoInput.addEventListener('change', function () {
             const file = this.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = e => {
                     devPhotoBase64.value = e.target.result;
-                    devPhotoPreview.src  = e.target.result;
+                    devPhotoPreview.src = e.target.result;
                     devPhotoPreview.style.display = 'block';
                     if (photoPlaceholder) photoPlaceholder.style.display = 'none';
                 };
@@ -1398,7 +1398,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update total score display & input
         const totDisplay = root.querySelector('#abc-total-display') || root.querySelector('[data-orig-id="abc-total-display"]');
         if (totDisplay) totDisplay.textContent = totalScore;
-        
+
         const totInput = root.querySelector('input[name="abc_total_score"]');
         if (totInput) totInput.value = totalScore;
 
@@ -1551,7 +1551,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update total score display & input
         const totDisplay = root.querySelector('#isaa-total-display') || root.querySelector('[data-orig-id="isaa-total-display"]');
         if (totDisplay) totDisplay.textContent = totalScore;
-        
+
         const totInput = root.querySelector('input[name="isaa_total_score"]');
         if (totInput) totInput.value = totalScore;
 
@@ -1692,8 +1692,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Double-click row or input to quickly toggle between 0 and max marks
     document.addEventListener('dblclick', e => {
-        const inp = e.target.classList?.contains('abc-score-input') 
-            ? e.target 
+        const inp = e.target.classList?.contains('abc-score-input')
+            ? e.target
             : e.target.closest('tr')?.querySelector('.abc-score-input');
         if (inp && !inp.hasAttribute('readonly') && !inp.hasAttribute('disabled')) {
             const maxW = parseFloat(inp.getAttribute('data-weight')) || 0;
@@ -1773,30 +1773,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ── Setup BMI Auto-Calculation ──────────────────────────────
-    window.setupBmiAutoCalc = function(formEl) {
+    window.setupBmiAutoCalc = function (formEl) {
         if (!formEl) return;
         const hi = formEl.querySelector('input[name="height"]');
         const wi = formEl.querySelector('input[name="weight"]');
         const bi = formEl.querySelector('input[name="bmi"]');
-        
+
         // Some forms might not have these directly, fallback if not
         const sexSel = formEl.querySelector('select[name="sex"]') || formEl.querySelector('input[name="sex"]');
         const dobInput = formEl.querySelector('input[name="dob"]');
-        
+
         if (hi && wi && bi) {
             // Approx CDC BMI-for-age cutoffs [5th, 85th, 95th]
             const bmiCutoffs = {
                 Male: {
-                    2: [14.7,18.2,19.3], 3: [14.3,17.4,18.3], 4: [14.0,16.9,17.8], 5: [13.8,16.8,17.9],
-                    6: [13.7,17.0,18.4], 7: [13.7,17.4,19.2], 8: [13.8,17.9,20.0], 9: [14.0,18.6,21.0],
-                    10:[14.2,19.4,22.1], 11:[14.5,20.2,23.2], 12:[14.9,21.1,24.2], 13:[15.3,21.9,25.1],
-                    14:[15.8,22.7,26.0], 15:[16.3,23.5,26.8], 16:[16.8,24.2,27.5], 17:[17.3,24.9,28.2], 18:[17.8,25.6,28.9]
+                    2: [14.7, 18.2, 19.3], 3: [14.3, 17.4, 18.3], 4: [14.0, 16.9, 17.8], 5: [13.8, 16.8, 17.9],
+                    6: [13.7, 17.0, 18.4], 7: [13.7, 17.4, 19.2], 8: [13.8, 17.9, 20.0], 9: [14.0, 18.6, 21.0],
+                    10: [14.2, 19.4, 22.1], 11: [14.5, 20.2, 23.2], 12: [14.9, 21.1, 24.2], 13: [15.3, 21.9, 25.1],
+                    14: [15.8, 22.7, 26.0], 15: [16.3, 23.5, 26.8], 16: [16.8, 24.2, 27.5], 17: [17.3, 24.9, 28.2], 18: [17.8, 25.6, 28.9]
                 },
                 Female: {
-                    2: [14.4,18.0,19.1], 3: [14.0,17.2,18.3], 4: [13.7,16.8,18.0], 5: [13.5,16.8,18.2],
-                    6: [13.4,17.1,18.8], 7: [13.4,17.6,19.6], 8: [13.5,18.3,20.6], 9: [13.7,19.1,21.7],
-                    10:[14.0,20.0,22.9], 11:[14.3,20.9,24.1], 12:[14.7,21.8,25.3], 13:[15.2,22.7,26.3],
-                    14:[15.7,23.5,27.3], 15:[16.2,24.2,28.1], 16:[16.6,24.8,28.9], 17:[17.0,25.3,29.5], 18:[17.3,25.7,30.0]
+                    2: [14.4, 18.0, 19.1], 3: [14.0, 17.2, 18.3], 4: [13.7, 16.8, 18.0], 5: [13.5, 16.8, 18.2],
+                    6: [13.4, 17.1, 18.8], 7: [13.4, 17.6, 19.6], 8: [13.5, 18.3, 20.6], 9: [13.7, 19.1, 21.7],
+                    10: [14.0, 20.0, 22.9], 11: [14.3, 20.9, 24.1], 12: [14.7, 21.8, 25.3], 13: [15.2, 22.7, 26.3],
+                    14: [15.7, 23.5, 27.3], 15: [16.2, 24.2, 28.1], 16: [16.6, 24.8, 28.9], 17: [17.0, 25.3, 29.5], 18: [17.3, 25.7, 30.0]
                 }
             };
 
@@ -1806,13 +1806,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     const table = bmiCutoffs[sex];
                     if (table && table[ageYrs]) cutoffs = table[ageYrs];
                 }
-                
+
                 let label, color, bg;
                 if (bmi < cutoffs[0]) { label = 'Underweight'; color = '#3b82f6'; bg = '#eff6ff'; }
                 else if (bmi < cutoffs[1]) { label = 'Healthy Weight'; color = '#16a34a'; bg = '#f0fdf4'; }
                 else if (bmi < cutoffs[2]) { label = 'Overweight'; color = '#d97706'; bg = '#fffbeb'; }
                 else { label = 'Obese'; color = '#dc2626'; bg = '#fef2f2'; }
-                
+
                 return { label, color, bg, cutoffs };
             };
 
@@ -1820,10 +1820,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const h = parseFloat(hi.value), w = parseFloat(wi.value);
                 const wrapper = formEl.querySelector('.bmi-gauge-wrapper');
                 const needle = formEl.querySelector('.bmi-needle');
-                
+
                 if (h > 0 && w > 0) {
                     const bmi = w / Math.pow(h / 100, 2);
-                    
+
                     // Calculate age in years for percentiles
                     let ageYrs = 20; // default adult
                     if (dobInput && dobInput.value) {
@@ -1832,16 +1832,16 @@ document.addEventListener('DOMContentLoaded', () => {
                             ageYrs = new Date().getFullYear() - b.getFullYear();
                         }
                     }
-                    
+
                     const sex = (sexSel && sexSel.value) ? sexSel.value : 'Male'; // Fallback to male percentiles if missing
                     const status = getBmiStatus(bmi, ageYrs, sex);
-                    
+
                     bi.value = bmi.toFixed(1) + ' - ' + status.label;
                     bi.style.backgroundColor = status.bg;
                     bi.style.color = status.color;
                     bi.style.fontWeight = '600';
                     bi.style.borderColor = status.color;
-                    
+
                     // Update Gauge Needle
                     if (wrapper && needle) {
                         wrapper.classList.add('show');
@@ -1869,12 +1869,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (wrapper) wrapper.classList.remove('show');
                 }
             };
-            
+
             hi.addEventListener('input', calc);
             wi.addEventListener('input', calc);
             if (sexSel) sexSel.addEventListener('change', calc);
             if (dobInput) dobInput.addEventListener('change', calc);
-            
+
             bi.setAttribute('readonly', true);
             if (!bi.value) bi.style.backgroundColor = '#e8e8e8';
 
@@ -1937,8 +1937,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // 2. Try _consultationData / _rapidData
-        const rd = childOrRow._consultationData || childOrRow._rapidData || 
-                  (childOrRow.rapid_data ? (typeof childOrRow.rapid_data === 'string' ? JSON.parse(childOrRow.rapid_data) : childOrRow.rapid_data) : null);
+        const rd = childOrRow._consultationData || childOrRow._rapidData ||
+            (childOrRow.rapid_data ? (typeof childOrRow.rapid_data === 'string' ? JSON.parse(childOrRow.rapid_data) : childOrRow.rapid_data) : null);
         if (rd && rd.dob) {
             const liveYearsRd = calcAgeYearsFromDob(rd.dob);
             if (liveYearsRd !== null) return liveYearsRd;
@@ -2013,7 +2013,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (parsed.diagnosis && /\b(autism|asd)\b/i.test(String(parsed.diagnosis))) return true;
                     if (parsed.dev_diagnosis && /\b(autism|asd)\b/i.test(String(parsed.dev_diagnosis))) return true;
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
         return false;
     }
@@ -2067,14 +2067,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const parsed = new Date(refDateValue);
             if (!isNaN(parsed.getTime())) ref = parsed;
         }
-        let years  = ref.getFullYear() - birth.getFullYear();
-        let months = ref.getMonth()    - birth.getMonth();
+        let years = ref.getFullYear() - birth.getFullYear();
+        let months = ref.getMonth() - birth.getMonth();
         if (ref.getDate() < birth.getDate()) months--;
         if (months < 0) { years--; months += 12; }
         if (years < 0) return '';
         if (years === 0 && months === 0) return 'Less than 1 month';
         if (years === 0) return months + ' month' + (months !== 1 ? 's' : '');
-        if (months === 0) return years  + ' year'  + (years  !== 1 ? 's' : '');
+        if (months === 0) return years + ' year' + (years !== 1 ? 's' : '');
         return years + ' yr' + (years !== 1 ? 's' : '') + ' ' + months + ' mo';
     }
 
@@ -2084,15 +2084,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 1. Direct explicit age_at_creation on child record
         const staticAge = (childOrRow.age_at_creation && childOrRow.age_at_creation !== 'null' && String(childOrRow.age_at_creation).trim()) ? String(childOrRow.age_at_creation).trim() :
-                          (childOrRow.child_age_at_creation && childOrRow.child_age_at_creation !== 'null' && String(childOrRow.child_age_at_creation).trim()) ? String(childOrRow.child_age_at_creation).trim() : null;
+            (childOrRow.child_age_at_creation && childOrRow.child_age_at_creation !== 'null' && String(childOrRow.child_age_at_creation).trim()) ? String(childOrRow.child_age_at_creation).trim() : null;
         if (staticAge) return staticAge;
 
         // 2. From consultation form or rapid assessment data
-        const rd = childOrRow._consultationData || childOrRow._rapidData || 
-                  (childOrRow.rapid_data ? (typeof childOrRow.rapid_data === 'string' ? JSON.parse(childOrRow.rapid_data) : childOrRow.rapid_data) : null);
+        const rd = childOrRow._consultationData || childOrRow._rapidData ||
+            (childOrRow.rapid_data ? (typeof childOrRow.rapid_data === 'string' ? JSON.parse(childOrRow.rapid_data) : childOrRow.rapid_data) : null);
         if (rd) {
             const rdAge = (rd.age_at_creation && rd.age_at_creation !== 'null' && String(rd.age_at_creation).trim()) ? String(rd.age_at_creation).trim() :
-                          (rd.age && rd.age !== 'null' && String(rd.age).trim()) ? String(rd.age).trim() : null;
+                (rd.age && rd.age !== 'null' && String(rd.age).trim()) ? String(rd.age).trim() : null;
             if (rdAge) return rdAge;
         }
 
@@ -2116,7 +2116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 4. Stored static 'age' column on child (set at admission)
         const childAge = (childOrRow.age && childOrRow.age !== 'null' && String(childOrRow.age).trim()) ? String(childOrRow.age).trim() :
-                         (childOrRow.child_age && childOrRow.child_age !== 'null' && String(childOrRow.child_age).trim()) ? String(childOrRow.child_age).trim() : null;
+            (childOrRow.child_age && childOrRow.child_age !== 'null' && String(childOrRow.child_age).trim()) ? String(childOrRow.child_age).trim() : null;
         if (childAge) return childAge;
 
         // 5. If DOB is known and child.created_at is known, calculate age at admission timestamp
@@ -2145,8 +2145,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 2. DOB in consultation / assessment data
         if (!dob) {
-            const rd = childOrRow._consultationData || childOrRow._rapidData || 
-                      (childOrRow.rapid_data ? (typeof childOrRow.rapid_data === 'string' ? JSON.parse(childOrRow.rapid_data) : childOrRow.rapid_data) : null);
+            const rd = childOrRow._consultationData || childOrRow._rapidData ||
+                (childOrRow.rapid_data ? (typeof childOrRow.rapid_data === 'string' ? JSON.parse(childOrRow.rapid_data) : childOrRow.rapid_data) : null);
             if (rd && rd.dob) dob = rd.dob;
         }
         if (!dob && Array.isArray(childOrRow.assessments)) {
@@ -2193,16 +2193,16 @@ document.addEventListener('DOMContentLoaded', () => {
         ageEl.style.backgroundColor = '#f1f5f9';
         ageEl.style.cursor = 'not-allowed';
         ageEl.title = 'Permanent static age calculated at time of assessment/admission';
-        const update = () => { 
+        const update = () => {
             const formEl = dobEl.closest('form');
             const dateInp = formEl?.querySelector('input[name="assessment_date"]');
             // If already has a saved permanent age and an active child is selected, keep it static!
             if (!ageEl.value || !activeChild) {
-                ageEl.value = calcAge(dobEl.value, dateInp?.value || null); 
+                ageEl.value = calcAge(dobEl.value, dateInp?.value || null);
             }
         };
         dobEl.addEventListener('change', update);
-        dobEl.addEventListener('input',  update);
+        dobEl.addEventListener('input', update);
         // Only fill on load if age is currently empty! Never overwrite existing saved permanent age!
         if (dobEl.value && !ageEl.value) update();
     }
@@ -2221,22 +2221,22 @@ document.addEventListener('DOMContentLoaded', () => {
         devAge.style.backgroundColor = '#e8e8e8';
         devAge.style.cursor = 'not-allowed';
         devAge.title = 'Permanent age at time of assessment';
-        const updateDevAge = () => { 
+        const updateDevAge = () => {
             const dateInp = devFormElement.querySelector('input[name="assessment_date"]');
-            devAge.value = calcAge(devDob.value, dateInp?.value || null); 
+            devAge.value = calcAge(devDob.value, dateInp?.value || null);
         };
         devDob.addEventListener('change', updateDevAge);
-        devDob.addEventListener('input',  updateDevAge);
+        devDob.addEventListener('input', updateDevAge);
         const devDateInp = devFormElement.querySelector('input[name="assessment_date"]');
         if (devDateInp) {
             devDateInp.addEventListener('change', updateDevAge);
-            devDateInp.addEventListener('input',  updateDevAge);
+            devDateInp.addEventListener('input', updateDevAge);
         }
         if (devDob.value && !devAge.value) updateDevAge();
     }
 
     // ── Progress Goals ───────────────────────────────────────
-    const addGoalBtn    = document.getElementById('add-goal-btn');
+    const addGoalBtn = document.getElementById('add-goal-btn');
     const goalsContainer = document.getElementById('goals-container');
 
     if (addGoalBtn) {
@@ -2245,14 +2245,14 @@ document.addEventListener('DOMContentLoaded', () => {
             g.className = 'form-section goal-entry';
             g.innerHTML =
                 '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f0f0f0;margin-bottom:24px;padding-bottom:12px;">' +
-                    '<h3 style="border:none;margin:0;padding:0;">Goal Tracking</h3>' +
-                    '<button type="button" class="btn-secondary remove-goal-btn" style="padding:4px 8px;">Remove</button>' +
+                '<h3 style="border:none;margin:0;padding:0;">Goal Tracking</h3>' +
+                '<button type="button" class="btn-secondary remove-goal-btn" style="padding:4px 8px;">Remove</button>' +
                 '</div>' +
                 '<div class="form-grid">' +
-                    '<div class="input-group full-width"><label>Long Term Goal</label><textarea name="long_term_goal[]" rows="2"></textarea></div>' +
-                    '<div class="input-group full-width"><label>Short Term Goal</label><textarea name="short_term_goal[]" rows="2"></textarea></div>' +
-                    '<div class="input-group full-width"><label>Achievement during this quarter</label><textarea name="achievement[]" rows="2"></textarea></div>' +
-                    '<div class="input-group full-width"><label>Plan for next quarter</label><textarea name="next_plan[]" rows="2"></textarea></div>' +
+                '<div class="input-group full-width"><label>Long Term Goal</label><textarea name="long_term_goal[]" rows="2"></textarea></div>' +
+                '<div class="input-group full-width"><label>Short Term Goal</label><textarea name="short_term_goal[]" rows="2"></textarea></div>' +
+                '<div class="input-group full-width"><label>Achievement during this quarter</label><textarea name="achievement[]" rows="2"></textarea></div>' +
+                '<div class="input-group full-width"><label>Plan for next quarter</label><textarea name="next_plan[]" rows="2"></textarea></div>' +
                 '</div>';
             goalsContainer.appendChild(g);
             g.querySelector('.remove-goal-btn').addEventListener('click', () => g.remove());
@@ -2261,14 +2261,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── Form Submissions ─────────────────────────────────────
     const FORMS = [
-        { id: 'form-consultation', type: 'Consultation Form',         isConsultation: true, isRapid: true  },
-        { id: 'form-rapid',        type: 'Consultation Form',         isConsultation: true, isRapid: true  },
-        { id: 'form-development',  type: 'Child Development',         isConsultation: false, isRapid: false },
-        { id: 'form-physio',       type: 'Physiotherapy',             isConsultation: false, isRapid: false },
-        { id: 'form-speech',       type: 'Speech Assessment',         isConsultation: false, isRapid: false },
-        { id: 'form-progress',     type: 'Quarterly Progress Review', isConsultation: false, isRapid: false },
-        { id: 'form-abc',          type: 'ABC Assessment',            isConsultation: false, isRapid: false },
-        { id: 'form-isaa',         type: 'ISAA Assessment',           isConsultation: false, isRapid: false }
+        { id: 'form-consultation', type: 'Consultation Form', isConsultation: true, isRapid: true },
+        { id: 'form-rapid', type: 'Consultation Form', isConsultation: true, isRapid: true },
+        { id: 'form-development', type: 'Child Development', isConsultation: false, isRapid: false },
+        { id: 'form-physio', type: 'Physiotherapy', isConsultation: false, isRapid: false },
+        { id: 'form-speech', type: 'Speech Assessment', isConsultation: false, isRapid: false },
+        { id: 'form-progress', type: 'Quarterly Progress Review', isConsultation: false, isRapid: false },
+        { id: 'form-abc', type: 'ABC Assessment', isConsultation: false, isRapid: false },
+        { id: 'form-isaa', type: 'ISAA Assessment', isConsultation: false, isRapid: false }
     ];
 
     FORMS.forEach(fi => {
@@ -2325,16 +2325,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const name = data.child_name;
         if (!name) { showToast('Child name is required.', true); return; }
         const ageNum = extractChildAge({ dob: data.dob, _consultationData: data, _rapidData: data });
-        const isAutism = (userRole === 'autism' || userRole === 'asd') || 
-                         (document.getElementById('consultation-is-autism')?.checked === true) || 
-                         (data.is_autism === true || data.is_autism === 'true');
+        const isAutism = (userRole === 'autism' || userRole === 'asd') ||
+            (document.getElementById('consultation-is-autism')?.checked === true) ||
+            (data.is_autism === true || data.is_autism === 'true');
         data.is_autism = isAutism;
 
         // Ensure permanent static age at creation is preserved and saved
         const staticAge = (data.age_at_creation && String(data.age_at_creation).trim()) ? String(data.age_at_creation).trim() :
-                         (data.age && String(data.age).trim()) ? String(data.age).trim() :
-                         (activeChild && (activeChild.age_at_creation || activeChild.age)) ||
-                         (data.dob ? calcAge(data.dob, data.assessment_date || null) : null);
+            (data.age && String(data.age).trim()) ? String(data.age).trim() :
+                (activeChild && (activeChild.age_at_creation || activeChild.age)) ||
+                (data.dob ? calcAge(data.dob, data.assessment_date || null) : null);
         data.age_at_creation = staticAge;
         data.age = staticAge;
         if (data.dob) {
@@ -2364,13 +2364,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cr = await fetch('/api/children/' + activeChild.id, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        name, 
-                        admission_no: data.admission_no || activeChild.admission_no || null, 
-                        dob: data.dob || null, 
+                    body: JSON.stringify({
+                        name,
+                        admission_no: data.admission_no || activeChild.admission_no || null,
+                        dob: data.dob || null,
                         age: staticAge,
                         age_at_creation: staticAge,
-                        sex: data.sex || null, 
+                        sex: data.sex || null,
                         mobile: data.mobile || null,
                         is_autism: isAutism
                     })
@@ -2416,13 +2416,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const cr = await fetch('/api/children', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    name, 
-                    admission_no: data.admission_no || null, 
-                    dob: data.dob || null, 
+                body: JSON.stringify({
+                    name,
+                    admission_no: data.admission_no || null,
+                    dob: data.dob || null,
                     age: staticAge,
                     age_at_creation: staticAge,
-                    sex: data.sex || null, 
+                    sex: data.sex || null,
                     mobile: data.mobile || null,
                     is_autism: isAutism
                 })
@@ -2480,7 +2480,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if ((userRole === 'staff8' || userRole === 'staff' || isAsd) && activeChild) {
             const ageNum = extractChildAge(activeChild);
-            
+
             if (userRole === 'staff8' && ageNum < 8) {
                 showToast('Staff for older children can only enter details for children aged 8 or above.', true);
                 return;
@@ -2557,13 +2557,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Assessment Panel (New Assessment overlay) ────────────
-    const assessmentPanel  = document.getElementById('assessment-panel');
+    const assessmentPanel = document.getElementById('assessment-panel');
     const btnNewAssessment = document.getElementById('btn-new-assessment');
-    const btnApBack        = document.getElementById('btn-ap-back');
-    const btnApClose       = document.getElementById('btn-ap-close');
-    const apTypePicker     = document.getElementById('ap-type-picker');
-    const apFormContainer  = document.getElementById('ap-form-container');
-    const apTitle          = document.getElementById('ap-title');
+    const btnApBack = document.getElementById('btn-ap-back');
+    const btnApClose = document.getElementById('btn-ap-close');
+    const apTypePicker = document.getElementById('ap-type-picker');
+    const apFormContainer = document.getElementById('ap-form-container');
+    const apTitle = document.getElementById('ap-title');
 
     function openAssessmentPanel() {
         if (assessmentPanel) {
@@ -2581,8 +2581,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     btnNewAssessment && btnNewAssessment.addEventListener('click', openAssessmentPanel);
-    btnApClose       && btnApClose.addEventListener('click', closeAssessmentPanel);
-    btnApBack        && btnApBack.addEventListener('click', () => {
+    btnApClose && btnApClose.addEventListener('click', closeAssessmentPanel);
+    btnApBack && btnApBack.addEventListener('click', () => {
         // If form is shown, go back to type picker
         if (apFormContainer && !apFormContainer.classList.contains('hidden')) {
             apFormContainer.classList.add('hidden');
@@ -2609,9 +2609,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Child Folder Records ─────────────────────────────────
     let allLoadedChildFolders = [];
     let childSearchDebounceTimer = null;
-    const searchBtn     = document.getElementById('search-btn');
-    const searchInput   = document.getElementById('search-input');
-    const foldersEl     = document.getElementById('children-folders');
+    const searchBtn = document.getElementById('search-btn');
+    const searchInput = document.getElementById('search-input');
+    const foldersEl = document.getElementById('children-folders');
     const recordsAgeFilter = document.getElementById('records-age-filter');
     const recordsTherapyFilter = document.getElementById('records-therapy-filter');
 
@@ -2728,13 +2728,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const ICONS = {
-        'Rapid Assessment':         '\u26a1',
-        'Child Development':        '\ud83d\udc76',
-        'Physiotherapy':            '\ud83d\udcaa',
-        'Speech Assessment':        '\ud83d\udde3\ufe0f',
-        'Quarterly Progress Review':'\ud83d\udcc8',
-        'ABC Assessment':           '\ud83e\udde9',
-        'ISAA Assessment':          '\ud83d\udcca'
+        'Rapid Assessment': '\u26a1',
+        'Child Development': '\ud83d\udc76',
+        'Physiotherapy': '\ud83d\udcaa',
+        'Speech Assessment': '\ud83d\udde3\ufe0f',
+        'Quarterly Progress Review': '\ud83d\udcc8',
+        'ABC Assessment': '\ud83e\udde9',
+        'ISAA Assessment': '\ud83d\udcca'
     };
 
     async function fetchChildFolders(q = '', forceServer = false) {
@@ -2815,8 +2815,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!filteredChildren.length) {
             const queryStr = query ? ` matching "<strong>${escapeHtmlSafe(query)}</strong>"` : '';
-            const emptyMsg = (userRole === 'autism' || userRole === 'asd') 
-                ? `No child profiles found for Autism (ASD) unit${queryStr}.` 
+            const emptyMsg = (userRole === 'autism' || userRole === 'asd')
+                ? `No child profiles found for Autism (ASD) unit${queryStr}.`
                 : `No child profiles found${queryStr}.`;
             foldersEl.innerHTML = `
                 <div class="empty-folders" style="text-align: center; padding: 40px 20px;">
@@ -2836,315 +2836,315 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         filteredChildren.forEach(child => {
-                const isActive = activeChild && activeChild.id === child.id;
-                const typeTotals = {};
-                (child.assessments || []).forEach(a => {
-                    typeTotals[a.form_type] = (typeTotals[a.form_type] || 0) + 1;
-                });
-                const typeCounts = {};
-                const sortedAssessments = [...(child.assessments || [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-
-                const rows = sortedAssessments.length
-                    ? sortedAssessments.map(a => {
-                        typeCounts[a.form_type] = (typeCounts[a.form_type] || 0) + 1;
-                        const countSuffix = typeTotals[a.form_type] > 1 ? ` (#${typeCounts[a.form_type]})` : '';
-                        let scoreInfo = '';
-                        if (a.form_type === 'ABC Assessment' && a.data && a.data.abc_total_score !== undefined) {
-                            scoreInfo = ` · Score: ${a.data.abc_total_score}/158`;
-                        } else if (a.form_type === 'ISAA Assessment' && a.data && a.data.isaa_total_score !== undefined) {
-                            scoreInfo = ` · Score: ${a.data.isaa_total_score}/200`;
-                        }
-                        return (
-                            '<div class="folder-assessment-row">' +
-                                '<span class="folder-assessment-icon">' + (ICONS[a.form_type] || '\ud83d\udcc4') + '</span>' +
-                                '<span class="folder-assessment-type"><strong>' + a.form_type + countSuffix + '</strong><small style="color:#64748b; font-weight:600;">' + scoreInfo + '</small></span>' +
-                                '<span class="folder-assessment-date">' + new Date(a.created_at).toLocaleDateString() + '</span>' +
-                                '<div class="row-btns">' +
-                                    '<button class="btn-view-sm"   data-id="' + a.id + '">View</button>' +
-                                    '<button class="btn-edit-sm"   data-id="' + a.id + '">&#9998; Edit</button>' +
-                                    '<button class="btn-delete-sm" data-id="' + a.id + '">&#128465; Delete</button>' +
-                                '</div>' +
-                            '</div>'
-                        );
-                    }).join('')
-                    : '<div class="folder-empty-msg">No assessments saved yet.</div>';
-
-                const isAutism = isAutismChild(child);
-                const asdBadge = isAutism
-                    ? '<span class="asd-badge" style="display:inline-flex; align-items:center; gap:3px; font-size:0.75rem; background:#ede9fe; color:#6d28d9; border:1px solid #c4b5fd; border-radius:12px; padding:1px 8px; margin-left:6px; font-weight:700;">🧩 ASD</span>'
-                    : '';
-                const isTH = child.admission_no && child.admission_no.toUpperCase().startsWith('TH');
-                const admPrefixLabel = isTH ? 'TH No: ' : 'EIC No: ';
-
-                const childJson    = JSON.stringify({
-                    id: child.id, 
-                    name: child.name, 
-                    admission_no: child.admission_no || '', 
-                    dob: child.dob, 
-                    age: child.age || '',
-                    sex: child.sex, 
-                    mobile: child.mobile,
-                    is_autism: isAutism,
-                    assessments: child.assessments || []
-                });
-                const safeChildJson = childJson.replace(/"/g, '&quot;');
-                const openBtn = isActive
-                    ? '<span class="active-badge">\u25cf Active</span>'
-                    : '<button class="btn-open-folder" data-child-json="' + safeChildJson + '">Open</button>';
-
-                // Assessment form shortcut buttons shown inside the folder:
-                // THE ABC, ISAA assessment forms are available ONLY for ASD children!
-                let baseBtns = [];
-                const isChildAutism = isAutismChild(child);
-                if (isChildAutism) {
-                    // ASD Child: ONLY ABC & ISAA assessment forms are available
-                    baseBtns = [
-                        { id:'abc-assessment',  icon:'\ud83e\udde9', label:'ABC (Tamil)'  },
-                        { id:'isaa-assessment', icon:'\ud83d\udcca', label:'ISAA (Tamil)' }
-                    ];
-                } else {
-                    // Non-ASD Child: ONLY general assessment forms (ABC & ISAA are hidden)
-                    baseBtns = [
-                        { id:'child-development', icon:'\ud83d\udc76', label:'Child Dev.' },
-                        { id:'physiotherapy',     icon:'\ud83d\udcaa', label:'Physio'     },
-                        { id:'speech',            icon:'\ud83d\udde3\ufe0f', label:'Speech' },
-                        { id:'progress-review',   icon:'\ud83d\udcc8', label:'Progress'   }
-                    ];
-                }
-                const formBtns = baseBtns.map(f =>
-                    '<button class="btn-form-link' + (f.id.includes('abc') || f.id.includes('isaa') ? ' btn-autism-form' : '') + '" data-form-id="' + f.id + '" data-child-json="' + safeChildJson + '">' +
-                        f.icon + '\u00a0' + f.label +
-                    '</button>'
-                ).join('');
-
-                const card = document.createElement('div');
-                card.className = 'child-folder-card' + (isActive ? ' folder-active' : '');
-                const initialAge = getChildInitialAge(child);
-                const currentAge = getChildCurrentAge(child);
-                const ageMeta = [];
-                if (initialAge && initialAge !== '—') ageMeta.push('<span style="color:#1e40af; font-weight:600;">Init Age: ' + initialAge + '</span>');
-                if (currentAge && currentAge !== '—') ageMeta.push('<span style="color:#059669; font-weight:600;">Current Age: ' + currentAge + '</span>');
-                const meta = [
-                    child.admission_no ? admPrefixLabel + child.admission_no : '', 
-                    child.sex, 
-                    child.dob ? 'DOB: ' + child.dob : '', 
-                    ...ageMeta,
-                    child.mobile ? '📱 ' + child.mobile : '', 
-                    child.assessments.length + ' assessment(s)'
-                ].filter(Boolean).join(' · ');
-                const badgeBg = isTH ? '#c2410c' : '#1e40af';
-                const admBadge = child.admission_no 
-                    ? '<span class="adm-badge" style="display:inline-block; font-size:0.8rem; background:' + badgeBg + '; color:#ffffff; border-radius:4px; padding:2px 8px; margin-right:8px; font-weight:700; letter-spacing:0.02em;">' + child.admission_no + '</span>'
-                    : '';
-                card.innerHTML =
-                    '<div class="folder-header" data-child-id="' + child.id + '">' +
-                        '<div class="folder-title">' +
-                            '<span class="folder-icon">' + (isActive ? '\ud83d\udcc2' : '\ud83d\udcc1') + '</span>' +
-                            '<div>' +
-                                '<strong class="folder-child-name">' + admBadge + child.name + asdBadge + '</strong>' +
-                                '<small class="folder-meta">' + meta + '</small>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div class="folder-actions">' + openBtn + '<button class="btn-edit-child-profile btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="font-weight:600; padding:3px 8px; font-size:0.75rem;" title="Edit Child Profile">✏️ Edit</button><button class="btn-folder-summary btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background:#f0fdf4; color:#166534; border-color:#bbf7d0; font-weight:600; padding:3px 8px; font-size:0.75rem;" title="View Clinical Assessment Summary">📋 Summary</button><button class="btn-delete-folder" data-id="' + child.id + '" data-name="' + child.name.replace(/"/g, '&quot;') + '" title="Delete Folder">&#128465;</button><span class="folder-toggle">\u25be</span></div>' +
-                    '</div>' +
-                    '<div class="folder-body">' +
-                        rows +
-                        '<div class="folder-form-links" style="margin-top: 15px;">' +
-                            '<span class="folder-form-links-label">Add Assessment:</span> ' +
-                            formBtns +
-                        '</div>' +
-                        '<div class="folder-form-links" style="margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">' +
-                            '<span class="folder-form-links-label">Actions:</span> ' +
-                            '<button class="btn-edit-child-profile btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 600;">✏️ Edit Profile</button>' +
-                            '<button class="btn-child-summary btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background: #f0fdf4; color: #166534; border-color: #86efac; font-weight: 600;">📋 Assessment Summary</button>' +
-                            '<button class="btn-log-therapy btn-blue btn-sm" data-child-json="' + safeChildJson + '">⏱️ Log Therapy</button>' +
-                            '<button class="btn-view-attendance btn-secondary btn-sm" data-child-id="' + child.id + '">📊 View History</button>' +
-                            '<button class="btn-view-progress btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background: #e0f2fe; color: #0369a1; border-color: #bae6fd; font-weight: 600;">📈 Growth & Progress</button>' +
-                        '</div>' +
-                    '</div>';
-
-                foldersEl.appendChild(card);
+            const isActive = activeChild && activeChild.id === child.id;
+            const typeTotals = {};
+            (child.assessments || []).forEach(a => {
+                typeTotals[a.form_type] = (typeTotals[a.form_type] || 0) + 1;
             });
+            const typeCounts = {};
+            const sortedAssessments = [...(child.assessments || [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-            // Events
-            foldersEl.querySelectorAll('.folder-header').forEach(h => {
-                h.addEventListener('click', e => {
-                    if (e.target.classList.contains('btn-open-folder') ||
-                        e.target.classList.contains('btn-edit-child-profile') ||
-                        e.target.classList.contains('btn-folder-summary')||
-                        e.target.classList.contains('btn-child-summary') ||
-                        e.target.classList.contains('btn-view-sm')      ||
-                        e.target.classList.contains('btn-edit-sm')      ||
-                        e.target.classList.contains('btn-delete-sm')    ||
-                        e.target.classList.contains('btn-delete-folder')||
-                        e.target.closest('.btn-delete-folder')          ||
-                        e.target.classList.contains('btn-form-link')    ||
-                        e.target.classList.contains('btn-log-therapy')  ||
-                        e.target.classList.contains('btn-view-attendance') ||
-                        e.target.classList.contains('btn-view-progress')) return;
-                    const c = h.closest('.child-folder-card');
-                    c.classList.toggle('folder-open');
-                    h.querySelector('.folder-toggle').textContent = c.classList.contains('folder-open') ? '\u25b4' : '\u25be';
-                });
-            });
-
-            foldersEl.querySelectorAll('.btn-edit-child-profile').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
-                    openChildEditModal(cd);
-                });
-            });
-
-            foldersEl.querySelectorAll('.btn-open-folder').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
-                    setActiveChild(cd);
-                    showToast('"' + cd.name + '" is now the active profile.');
-                    renderFilteredChildFolders(allLoadedChildFolders, (searchInput ? searchInput.value : '').trim());
-                });
-            });
-
-            // Child Assessment Summary buttons (header & actions row)
-            foldersEl.querySelectorAll('.btn-folder-summary, .btn-child-summary').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
-                    openChildSummaryModal(cd);
-                });
-            });
-
-            foldersEl.querySelectorAll('.btn-view-sm').forEach(btn => {
-                btn.addEventListener('click', e => { e.stopPropagation(); viewRecord(btn.getAttribute('data-id')); });
-            });
-
-            foldersEl.querySelectorAll('.btn-edit-sm').forEach(btn => {
-                btn.addEventListener('click', e => { e.stopPropagation(); editRecord(btn.getAttribute('data-id')); });
-            });
-
-            foldersEl.querySelectorAll('.btn-delete-sm').forEach(btn => {
-                btn.addEventListener('click', e => { e.stopPropagation(); deleteRecord(btn.getAttribute('data-id')); });
-            });
-
-            // Delete Child Folder
-            foldersEl.querySelectorAll('.btn-delete-folder').forEach(btn => {
-                btn.addEventListener('click', async e => {
-                    e.stopPropagation();
-                    const id = btn.getAttribute('data-id');
-                    const name = btn.getAttribute('data-name');
-                    if (confirm('Delete child profile for "' + name + '"? This will delete the child and ALL their assessments permanently.')) {
-                        try {
-                            const resp = await fetch('/api/children/' + id, { method: 'DELETE' });
-                            if (resp.ok) {
-                                showToast('Child profile "' + name + '" deleted.');
-                                if (activeChild && activeChild.id == id) setActiveChild(null);
-                                fetchChildFolders((searchInput ? searchInput.value : '').trim(), true);
-                            } else {
-                                showToast('Error: ' + (await resp.json()).error, true);
-                            }
-                        } catch (err) { showToast('Failed to delete profile.', true); }
+            const rows = sortedAssessments.length
+                ? sortedAssessments.map(a => {
+                    typeCounts[a.form_type] = (typeCounts[a.form_type] || 0) + 1;
+                    const countSuffix = typeTotals[a.form_type] > 1 ? ` (#${typeCounts[a.form_type]})` : '';
+                    let scoreInfo = '';
+                    if (a.form_type === 'ABC Assessment' && a.data && a.data.abc_total_score !== undefined) {
+                        scoreInfo = ` · Score: ${a.data.abc_total_score}/158`;
+                    } else if (a.form_type === 'ISAA Assessment' && a.data && a.data.isaa_total_score !== undefined) {
+                        scoreInfo = ` · Score: ${a.data.isaa_total_score}/200`;
                     }
-                });
+                    return (
+                        '<div class="folder-assessment-row">' +
+                        '<span class="folder-assessment-icon">' + (ICONS[a.form_type] || '\ud83d\udcc4') + '</span>' +
+                        '<span class="folder-assessment-type"><strong>' + a.form_type + countSuffix + '</strong><small style="color:#64748b; font-weight:600;">' + scoreInfo + '</small></span>' +
+                        '<span class="folder-assessment-date">' + new Date(a.created_at).toLocaleDateString() + '</span>' +
+                        '<div class="row-btns">' +
+                        '<button class="btn-view-sm"   data-id="' + a.id + '">View</button>' +
+                        '<button class="btn-edit-sm"   data-id="' + a.id + '">&#9998; Edit</button>' +
+                        '<button class="btn-delete-sm" data-id="' + a.id + '">&#128465; Delete</button>' +
+                        '</div>' +
+                        '</div>'
+                    );
+                }).join('')
+                : '<div class="folder-empty-msg">No assessments saved yet.</div>';
+
+            const isAutism = isAutismChild(child);
+            const asdBadge = isAutism
+                ? '<span class="asd-badge" style="display:inline-flex; align-items:center; gap:3px; font-size:0.75rem; background:#ede9fe; color:#6d28d9; border:1px solid #c4b5fd; border-radius:12px; padding:1px 8px; margin-left:6px; font-weight:700;">🧩 ASD</span>'
+                : '';
+            const isTH = child.admission_no && child.admission_no.toUpperCase().startsWith('TH');
+            const admPrefixLabel = isTH ? 'TH No: ' : 'EIC No: ';
+
+            const childJson = JSON.stringify({
+                id: child.id,
+                name: child.name,
+                admission_no: child.admission_no || '',
+                dob: child.dob,
+                age: child.age || '',
+                sex: child.sex,
+                mobile: child.mobile,
+                is_autism: isAutism,
+                assessments: child.assessments || []
             });
+            const safeChildJson = childJson.replace(/"/g, '&quot;');
+            const openBtn = isActive
+                ? '<span class="active-badge">\u25cf Active</span>'
+                : '<button class="btn-open-folder" data-child-json="' + safeChildJson + '">Open</button>';
 
-            // Assessment form links inside each folder
-            foldersEl.querySelectorAll('.btn-form-link').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const formId = btn.getAttribute('data-form-id');
-                    const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
-                    // Activate child
-                    setActiveChild(cd);
-
-                    // User clicked under "Add Assessment:" -> Start fresh assessment
-                    if (formId === 'abc-assessment') {
-                        delete currentEditingAssessments['ABC Assessment'];
-                        const f = document.getElementById('form-abc');
-                        if (f) {
-                            f.reset();
-                            f.querySelectorAll('.abc-score-input').forEach(inp => {
-                                inp.value = '';
-                                inp.style.background = 'white';
-                                inp.style.borderColor = '#cbd5e1';
-                                inp.style.color = '#1e293b';
-                            });
-                        }
-                    } else if (formId === 'isaa-assessment') {
-                        delete currentEditingAssessments['ISAA Assessment'];
-                        const f = document.getElementById('form-isaa');
-                        if (f) f.reset();
-                    }
-
-                    switchTab(formId);
-                    prefillFromActive();
-                    if (formId === 'abc-assessment') calculateAbcScores();
-                    if (formId === 'isaa-assessment') calculateIsaaScores();
-                    updateFormEditBanners();
-                    const target = document.getElementById(formId);
-                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                });
-            });
-
-            // Log Therapy button
-            foldersEl.querySelectorAll('.btn-log-therapy').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
-                    openLogTherapyModal(cd);
-                });
-            });
-
-            // View Attendance History button
-            foldersEl.querySelectorAll('.btn-view-attendance').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const childId = btn.getAttribute('data-child-id');
-                    
-                    // Switch to reports tab
-                    switchTab('reports');
-                    
-                    // Wait briefly for the tab logic (like populateReportChildSelect) to run, then select the child
-                    setTimeout(() => {
-                        const targetTab = document.querySelector(`.child-tab[data-id="${childId}"]`);
-                        if (targetTab) {
-                            targetTab.click();
-                        } else {
-                            // Fallback if tabs aren't populated yet
-                            const select = document.getElementById('report-child-select');
-                            if (select) select.value = childId;
-                            fetchReports();
-                        }
-                    }, 50);
-                });
-            });
-
-            // Growth & Progress button
-            foldersEl.querySelectorAll('.btn-view-progress').forEach(btn => {
-                btn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
-                    openProgressModal(cd);
-                });
-            });
-
-            // Auto-open active folder
-            if (activeChild) {
-                foldersEl.querySelectorAll('.folder-header').forEach(h => {
-                    if (parseInt(h.getAttribute('data-child-id')) === activeChild.id) {
-                        const c = h.closest('.child-folder-card');
-                        c.classList.add('folder-open');
-                        h.querySelector('.folder-toggle').textContent = '\u25b4';
-                    }
-                });
+            // Assessment form shortcut buttons shown inside the folder:
+            // THE ABC, ISAA assessment forms are available ONLY for ASD children!
+            let baseBtns = [];
+            const isChildAutism = isAutismChild(child);
+            if (isChildAutism) {
+                // ASD Child: ONLY ABC & ISAA assessment forms are available
+                baseBtns = [
+                    { id: 'abc-assessment', icon: '\ud83e\udde9', label: 'ABC (Tamil)' },
+                    { id: 'isaa-assessment', icon: '\ud83d\udcca', label: 'ISAA (Tamil)' }
+                ];
+            } else {
+                // Non-ASD Child: ONLY general assessment forms (ABC & ISAA are hidden)
+                baseBtns = [
+                    { id: 'child-development', icon: '\ud83d\udc76', label: 'Child Dev.' },
+                    { id: 'physiotherapy', icon: '\ud83d\udcaa', label: 'Physio' },
+                    { id: 'speech', icon: '\ud83d\udde3\ufe0f', label: 'Speech' },
+                    { id: 'progress-review', icon: '\ud83d\udcc8', label: 'Progress' }
+                ];
             }
+            const formBtns = baseBtns.map(f =>
+                '<button class="btn-form-link' + (f.id.includes('abc') || f.id.includes('isaa') ? ' btn-autism-form' : '') + '" data-form-id="' + f.id + '" data-child-json="' + safeChildJson + '">' +
+                f.icon + '\u00a0' + f.label +
+                '</button>'
+            ).join('');
+
+            const card = document.createElement('div');
+            card.className = 'child-folder-card' + (isActive ? ' folder-active' : '');
+            const initialAge = getChildInitialAge(child);
+            const currentAge = getChildCurrentAge(child);
+            const ageMeta = [];
+            if (initialAge && initialAge !== '—') ageMeta.push('<span style="color:#1e40af; font-weight:600;">Init Age: ' + initialAge + '</span>');
+            if (currentAge && currentAge !== '—') ageMeta.push('<span style="color:#059669; font-weight:600;">Current Age: ' + currentAge + '</span>');
+            const meta = [
+                child.admission_no ? admPrefixLabel + child.admission_no : '',
+                child.sex,
+                child.dob ? 'DOB: ' + child.dob : '',
+                ...ageMeta,
+                child.mobile ? '📱 ' + child.mobile : '',
+                child.assessments.length + ' assessment(s)'
+            ].filter(Boolean).join(' · ');
+            const badgeBg = isTH ? '#c2410c' : '#1e40af';
+            const admBadge = child.admission_no
+                ? '<span class="adm-badge" style="display:inline-block; font-size:0.8rem; background:' + badgeBg + '; color:#ffffff; border-radius:4px; padding:2px 8px; margin-right:8px; font-weight:700; letter-spacing:0.02em;">' + child.admission_no + '</span>'
+                : '';
+            card.innerHTML =
+                '<div class="folder-header" data-child-id="' + child.id + '">' +
+                '<div class="folder-title">' +
+                '<span class="folder-icon">' + (isActive ? '\ud83d\udcc2' : '\ud83d\udcc1') + '</span>' +
+                '<div>' +
+                '<strong class="folder-child-name">' + admBadge + child.name + asdBadge + '</strong>' +
+                '<small class="folder-meta">' + meta + '</small>' +
+                '</div>' +
+                '</div>' +
+                '<div class="folder-actions">' + openBtn + '<button class="btn-edit-child-profile btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="font-weight:600; padding:3px 8px; font-size:0.75rem;" title="Edit Child Profile">✏️ Edit</button><button class="btn-folder-summary btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background:#f0fdf4; color:#166534; border-color:#bbf7d0; font-weight:600; padding:3px 8px; font-size:0.75rem;" title="View Clinical Assessment Summary">📋 Summary</button><button class="btn-delete-folder" data-id="' + child.id + '" data-name="' + child.name.replace(/"/g, '&quot;') + '" title="Delete Folder">&#128465;</button><span class="folder-toggle">\u25be</span></div>' +
+                '</div>' +
+                '<div class="folder-body">' +
+                rows +
+                '<div class="folder-form-links" style="margin-top: 15px;">' +
+                '<span class="folder-form-links-label">Add Assessment:</span> ' +
+                formBtns +
+                '</div>' +
+                '<div class="folder-form-links" style="margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">' +
+                '<span class="folder-form-links-label">Actions:</span> ' +
+                '<button class="btn-edit-child-profile btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 600;">✏️ Edit Profile</button>' +
+                '<button class="btn-child-summary btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background: #f0fdf4; color: #166534; border-color: #86efac; font-weight: 600;">📋 Assessment Summary</button>' +
+                '<button class="btn-log-therapy btn-blue btn-sm" data-child-json="' + safeChildJson + '">⏱️ Log Therapy</button>' +
+                '<button class="btn-view-attendance btn-secondary btn-sm" data-child-id="' + child.id + '">📊 View History</button>' +
+                '<button class="btn-view-progress btn-secondary btn-sm" data-child-json="' + safeChildJson + '" style="background: #e0f2fe; color: #0369a1; border-color: #bae6fd; font-weight: 600;">📈 Growth & Progress</button>' +
+                '</div>' +
+                '</div>';
+
+            foldersEl.appendChild(card);
+        });
+
+        // Events
+        foldersEl.querySelectorAll('.folder-header').forEach(h => {
+            h.addEventListener('click', e => {
+                if (e.target.classList.contains('btn-open-folder') ||
+                    e.target.classList.contains('btn-edit-child-profile') ||
+                    e.target.classList.contains('btn-folder-summary') ||
+                    e.target.classList.contains('btn-child-summary') ||
+                    e.target.classList.contains('btn-view-sm') ||
+                    e.target.classList.contains('btn-edit-sm') ||
+                    e.target.classList.contains('btn-delete-sm') ||
+                    e.target.classList.contains('btn-delete-folder') ||
+                    e.target.closest('.btn-delete-folder') ||
+                    e.target.classList.contains('btn-form-link') ||
+                    e.target.classList.contains('btn-log-therapy') ||
+                    e.target.classList.contains('btn-view-attendance') ||
+                    e.target.classList.contains('btn-view-progress')) return;
+                const c = h.closest('.child-folder-card');
+                c.classList.toggle('folder-open');
+                h.querySelector('.folder-toggle').textContent = c.classList.contains('folder-open') ? '\u25b4' : '\u25be';
+            });
+        });
+
+        foldersEl.querySelectorAll('.btn-edit-child-profile').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
+                openChildEditModal(cd);
+            });
+        });
+
+        foldersEl.querySelectorAll('.btn-open-folder').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
+                setActiveChild(cd);
+                showToast('"' + cd.name + '" is now the active profile.');
+                renderFilteredChildFolders(allLoadedChildFolders, (searchInput ? searchInput.value : '').trim());
+            });
+        });
+
+        // Child Assessment Summary buttons (header & actions row)
+        foldersEl.querySelectorAll('.btn-folder-summary, .btn-child-summary').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
+                openChildSummaryModal(cd);
+            });
+        });
+
+        foldersEl.querySelectorAll('.btn-view-sm').forEach(btn => {
+            btn.addEventListener('click', e => { e.stopPropagation(); viewRecord(btn.getAttribute('data-id')); });
+        });
+
+        foldersEl.querySelectorAll('.btn-edit-sm').forEach(btn => {
+            btn.addEventListener('click', e => { e.stopPropagation(); editRecord(btn.getAttribute('data-id')); });
+        });
+
+        foldersEl.querySelectorAll('.btn-delete-sm').forEach(btn => {
+            btn.addEventListener('click', e => { e.stopPropagation(); deleteRecord(btn.getAttribute('data-id')); });
+        });
+
+        // Delete Child Folder
+        foldersEl.querySelectorAll('.btn-delete-folder').forEach(btn => {
+            btn.addEventListener('click', async e => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-id');
+                const name = btn.getAttribute('data-name');
+                if (confirm('Delete child profile for "' + name + '"? This will delete the child and ALL their assessments permanently.')) {
+                    try {
+                        const resp = await fetch('/api/children/' + id, { method: 'DELETE' });
+                        if (resp.ok) {
+                            showToast('Child profile "' + name + '" deleted.');
+                            if (activeChild && activeChild.id == id) setActiveChild(null);
+                            fetchChildFolders((searchInput ? searchInput.value : '').trim(), true);
+                        } else {
+                            showToast('Error: ' + (await resp.json()).error, true);
+                        }
+                    } catch (err) { showToast('Failed to delete profile.', true); }
+                }
+            });
+        });
+
+        // Assessment form links inside each folder
+        foldersEl.querySelectorAll('.btn-form-link').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                const formId = btn.getAttribute('data-form-id');
+                const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
+                // Activate child
+                setActiveChild(cd);
+
+                // User clicked under "Add Assessment:" -> Start fresh assessment
+                if (formId === 'abc-assessment') {
+                    delete currentEditingAssessments['ABC Assessment'];
+                    const f = document.getElementById('form-abc');
+                    if (f) {
+                        f.reset();
+                        f.querySelectorAll('.abc-score-input').forEach(inp => {
+                            inp.value = '';
+                            inp.style.background = 'white';
+                            inp.style.borderColor = '#cbd5e1';
+                            inp.style.color = '#1e293b';
+                        });
+                    }
+                } else if (formId === 'isaa-assessment') {
+                    delete currentEditingAssessments['ISAA Assessment'];
+                    const f = document.getElementById('form-isaa');
+                    if (f) f.reset();
+                }
+
+                switchTab(formId);
+                prefillFromActive();
+                if (formId === 'abc-assessment') calculateAbcScores();
+                if (formId === 'isaa-assessment') calculateIsaaScores();
+                updateFormEditBanners();
+                const target = document.getElementById(formId);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Log Therapy button
+        foldersEl.querySelectorAll('.btn-log-therapy').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
+                openLogTherapyModal(cd);
+            });
+        });
+
+        // View Attendance History button
+        foldersEl.querySelectorAll('.btn-view-attendance').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                const childId = btn.getAttribute('data-child-id');
+
+                // Switch to reports tab
+                switchTab('reports');
+
+                // Wait briefly for the tab logic (like populateReportChildSelect) to run, then select the child
+                setTimeout(() => {
+                    const targetTab = document.querySelector(`.child-tab[data-id="${childId}"]`);
+                    if (targetTab) {
+                        targetTab.click();
+                    } else {
+                        // Fallback if tabs aren't populated yet
+                        const select = document.getElementById('report-child-select');
+                        if (select) select.value = childId;
+                        fetchReports();
+                    }
+                }, 50);
+            });
+        });
+
+        // Growth & Progress button
+        foldersEl.querySelectorAll('.btn-view-progress').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
+                openProgressModal(cd);
+            });
+        });
+
+        // Auto-open active folder
+        if (activeChild) {
+            foldersEl.querySelectorAll('.folder-header').forEach(h => {
+                if (parseInt(h.getAttribute('data-child-id')) === activeChild.id) {
+                    const c = h.closest('.child-folder-card');
+                    c.classList.add('folder-open');
+                    h.querySelector('.folder-toggle').textContent = '\u25b4';
+                }
+            });
+        }
     }
 
     // ── Modal ─────────────────────────────────────────────────
-    const modal      = document.getElementById('record-modal');
-    const closeBtn   = document.querySelector('.close-modal');
+    const modal = document.getElementById('record-modal');
+    const closeBtn = document.querySelector('.close-modal');
     const modalTitle = document.getElementById('modal-title');
-    const modalBody  = document.getElementById('modal-body');
+    const modalBody = document.getElementById('modal-body');
 
     const modalContent = modal.querySelector('.modal-content');
 
@@ -3173,7 +3173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const r = await fetch('/api/assessments/' + id);
             if (!r.ok) { showToast('Failed to fetch record', true); return; }
-            const rec  = await r.json();
+            const rec = await r.json();
             currentViewingRecord = rec;
             const data = rec.data || {};
 
@@ -3185,7 +3185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         child = await cr.json();
                         setActiveChild(child);
                     }
-                } catch (e) {}
+                } catch (e) { }
             }
             currentViewingChild = child;
 
@@ -3213,18 +3213,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const FORM_MAP = {
-                'Consultation Form':         'form-consultation',
-                'Rapid Assessment':          'form-consultation',
-                'Child Development':         'form-development',
-                'Physiotherapy':             'form-physio',
-                'Speech Assessment':         'form-speech',
+                'Consultation Form': 'form-consultation',
+                'Rapid Assessment': 'form-consultation',
+                'Child Development': 'form-development',
+                'Physiotherapy': 'form-physio',
+                'Speech Assessment': 'form-speech',
                 'Quarterly Progress Review': 'form-progress',
-                'ABC Assessment':            'form-abc',
-                'ISAA Assessment':           'form-isaa',
+                'ABC Assessment': 'form-abc',
+                'ISAA Assessment': 'form-isaa',
             };
 
             const targetFormId = FORM_MAP[rec.form_type] || (rec.form_type === 'Consultation Form' || rec.form_type === 'Rapid Assessment' ? 'form-consultation' : null);
-            const originalForm = document.getElementById(targetFormId) || 
+            const originalForm = document.getElementById(targetFormId) ||
                 (targetFormId === 'form-consultation' ? document.getElementById('form-rapid') : null) ||
                 (targetFormId === 'form-rapid' ? document.getElementById('form-consultation') : null);
             const mount = document.getElementById('av-form-mount');
@@ -3251,7 +3251,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const avTitle = document.getElementById('av-title');
             const avSubtitle = document.getElementById('av-subtitle');
             if (avTitle) avTitle.innerHTML = `${admBadge}${rec.form_type} — <span>${rec.child_name}</span>`;
-            
+
             const dateStr = rec.created_at ? new Date(rec.created_at).toLocaleString() : '';
             if (avSubtitle) avSubtitle.textContent = `Completed Assessment Dossier · Recorded on ${dateStr}`;
 
@@ -3433,7 +3433,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clone.querySelectorAll('.form-actions').forEach(el => el.remove());
 
         clone.style.display = 'block';
-        
+
         // Attach BMI auto-calculation for cloned form
         if (window.setupBmiAutoCalc) {
             window.setupBmiAutoCalc(clone);
@@ -3457,7 +3457,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         }
-        
+
         return clone;
     }
 
@@ -3491,23 +3491,23 @@ document.addEventListener('DOMContentLoaded', () => {
                         child = await cr.json();
                         setActiveChild(child);
                     }
-                } catch (e) {}
+                } catch (e) { }
             }
             currentViewingChild = child;
 
             const FORM_MAP = {
-                'Consultation Form':         'form-consultation',
-                'Rapid Assessment':          'form-consultation',
-                'Child Development':         'form-development',
-                'Physiotherapy':             'form-physio',
-                'Speech Assessment':         'form-speech',
+                'Consultation Form': 'form-consultation',
+                'Rapid Assessment': 'form-consultation',
+                'Child Development': 'form-development',
+                'Physiotherapy': 'form-physio',
+                'Speech Assessment': 'form-speech',
                 'Quarterly Progress Review': 'form-progress',
-                'ABC Assessment':            'form-abc',
-                'ISAA Assessment':           'form-isaa',
+                'ABC Assessment': 'form-abc',
+                'ISAA Assessment': 'form-isaa',
             };
 
             const targetFormId = FORM_MAP[rec.form_type] || (rec.form_type === 'Consultation Form' || rec.form_type === 'Rapid Assessment' ? 'form-consultation' : null);
-            const originalForm = document.getElementById(targetFormId) || 
+            const originalForm = document.getElementById(targetFormId) ||
                 (targetFormId === 'form-consultation' ? document.getElementById('form-rapid') : null) ||
                 (targetFormId === 'form-rapid' ? document.getElementById('form-consultation') : null);
             const mount = document.getElementById('av-form-mount');
@@ -3706,7 +3706,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const concession = parseFloat(concessionInput.value) || 0;
         const to_be_paid = Math.max(0, fee - concession);
         toBePaidInput.value = to_be_paid;
-        
+
         const paid = parseFloat(paidInput.value) || 0;
         balanceInput.value = to_be_paid - paid;
     }
@@ -3743,7 +3743,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Expose globally for the folder buttons
-    window.openLogTherapyModal = function(child) {
+    window.openLogTherapyModal = function (child) {
         document.getElementById('log-therapy-child-id').value = child.id;
         document.getElementById('log-therapy-child-name').value = (child.admission_no ? `[${child.admission_no}] ` : '') + (child.name || '');
         document.getElementById('log-therapy-date').value = getLocalTodayDateString();
@@ -3803,7 +3803,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    
+
     // ══════════════════════════════════════════════════════════════════════════
     // ── Dedicated Daily Attendance Tab Logic ─────────────────────────────────
     // ══════════════════════════════════════════════════════════════════════════
@@ -3830,7 +3830,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const children = await (await fetch('/api/children' + ((userRole === 'autism' || userRole === 'asd') ? '?autism=true' : ''))).json();
             const curChild = childSelect.value;
-            childSelect.innerHTML = '<option value="">All Children</option>' + children.map(c => 
+            childSelect.innerHTML = '<option value="">All Children</option>' + children.map(c =>
                 `<option value="${c.id}">${c.admission_no ? '[' + c.admission_no + '] ' : ''}${c.name}</option>`
             ).join('');
             childSelect.value = curChild || '';
@@ -3838,7 +3838,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const consChildSelect = document.getElementById('att-cons-child-select');
             if (consChildSelect) {
                 const curC = consChildSelect.value;
-                consChildSelect.innerHTML = '<option value="">All Children</option>' + children.map(c => 
+                consChildSelect.innerHTML = '<option value="">All Children</option>' + children.map(c =>
                     `<option value="${c.id}">${c.admission_no ? '[' + c.admission_no + '] ' : ''}${c.name}</option>`
                 ).join('');
                 consChildSelect.value = curC || '';
@@ -3847,7 +3847,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (therapistSelect) {
                 const curTherapist = therapistSelect.value;
                 const therapists = await (await fetch('/api/therapists')).json();
-                therapistSelect.innerHTML = '<option value="">All Therapists</option>' + therapists.map(t => 
+                therapistSelect.innerHTML = '<option value="">All Therapists</option>' + therapists.map(t =>
                     `<option value="${t.name}">${t.name}</option>`
                 ).join('');
                 therapistSelect.value = curTherapist || '';
@@ -3855,7 +3855,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const consTherapistSelect = document.getElementById('att-cons-therapist-select');
                 if (consTherapistSelect) {
                     const curT = consTherapistSelect.value;
-                    consTherapistSelect.innerHTML = '<option value="">All Therapists</option>' + therapists.map(t => 
+                    consTherapistSelect.innerHTML = '<option value="">All Therapists</option>' + therapists.map(t =>
                         `<option value="${t.name}">${t.name}</option>`
                     ).join('');
                     consTherapistSelect.value = curT || '';
@@ -4056,9 +4056,9 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 let presHtml = '';
                 const sortedPresent = [...presentChildren].sort((a, b) => (a.child_name || '').localeCompare(b.child_name || ''));
-                
+
                 sortedPresent.forEach((group, idx) => {
-                    const admBadge = group.child_admission_no 
+                    const admBadge = group.child_admission_no
                         ? `<span style="display:inline-block; font-size:0.78rem; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; border-radius:4px; padding:2px 8px; font-weight:700;">${group.child_admission_no}</span>`
                         : '<span style="color:#94a3b8;">—</span>';
 
@@ -4327,7 +4327,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!childSessions.length) return;
 
         try {
-            await Promise.all(childSessions.map(s => 
+            await Promise.all(childSessions.map(s =>
                 fetch('/api/schedules/mark-attendance', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -4541,7 +4541,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── Expandable Dashboard Card: Session-wise Attendance ──────────
     let attDashSessionExpanded = false;
-    let attDashSessionGroupBy = 'therapy'; // 'therapy' | 'slot'
+    let attDashSessionGroupBy = 'therapy'; // 'therapy' | 'therapist' | 'slot'
     const attDashExpandedGroups = new Set();
 
     function syncDashboardSessionCardUI() {
@@ -4610,128 +4610,66 @@ document.addEventListener('DOMContentLoaded', () => {
         if (periodEl) periodEl.textContent = cache.period || 'Today';
 
         const btnTherapy = document.getElementById('btn-att-dash-group-therapy');
+        const btnTherapist = document.getElementById('btn-att-dash-group-therapist');
         const btnSlot = document.getElementById('btn-att-dash-group-slot');
-        if (btnTherapy && btnSlot) {
-            if (attDashSessionGroupBy === 'therapy') {
-                btnTherapy.className = 'btn-sm btn-primary';
-                btnTherapy.style.background = '';
-                btnTherapy.style.color = '#fff';
-                btnTherapy.style.fontWeight = '700';
-                btnSlot.className = 'btn-sm btn-secondary';
-                btnSlot.style.background = '#fff';
-                btnSlot.style.color = '#334155';
-                btnSlot.style.fontWeight = '600';
+        [
+            { el: btnTherapy, mode: 'therapy' },
+            { el: btnTherapist, mode: 'therapist' },
+            { el: btnSlot, mode: 'slot' }
+        ].forEach(({ el, mode }) => {
+            if (!el) return;
+            if (attDashSessionGroupBy === mode) {
+                el.className = 'btn-sm btn-primary';
+                el.style.background = '';
+                el.style.color = '#fff';
+                el.style.fontWeight = '700';
             } else {
-                btnSlot.className = 'btn-sm btn-primary';
-                btnSlot.style.background = '';
-                btnSlot.style.color = '#fff';
-                btnSlot.style.fontWeight = '700';
-                btnTherapy.className = 'btn-sm btn-secondary';
-                btnTherapy.style.background = '#fff';
-                btnTherapy.style.color = '#334155';
-                btnTherapy.style.fontWeight = '600';
+                el.className = 'btn-sm btn-secondary';
+                el.style.background = '#fff';
+                el.style.color = '#334155';
+                el.style.fontWeight = '600';
             }
-        }
+        });
 
         if (rows.length === 0) {
             container.innerHTML = '<div style="text-align: center; padding: 20px; color: #64748b; font-size: 0.9rem;">No scheduled sessions found for the selected date and filters.</div>';
             return;
         }
 
-        const groupMap = new Map();
-        rows.forEach(r => {
-            const key = attDashSessionGroupBy === 'slot'
-                ? (r.time_slot || 'Unspecified Slot')
-                : (r.therapy_type || 'General Therapy');
-            if (!groupMap.has(key)) {
-                groupMap.set(key, {
-                    key,
-                    sessions: [],
-                    present: 0,
-                    absent: 0,
-                    pending: 0,
-                    children: new Set(),
-                    therapists: new Set()
-                });
-            }
-            const g = groupMap.get(key);
-            g.sessions.push(r);
-            const st = r.status || 'Pending';
-            if (st === 'Present') g.present++;
-            else if (st === 'Absent') g.absent++;
-            else g.pending++;
-            if (r.child_id) g.children.add(String(r.child_id));
-            if (r.therapist_name && r.therapist_name !== '-') g.therapists.add(r.therapist_name);
-        });
+        function summarizeSessions(list) {
+            let present = 0, absent = 0, pending = 0;
+            const children = new Set();
+            const therapists = new Set();
+            const therapies = new Set();
+            list.forEach(r => {
+                const st = r.status || 'Pending';
+                if (st === 'Present') present++;
+                else if (st === 'Absent') absent++;
+                else pending++;
+                if (r.child_id) children.add(String(r.child_id));
+                if (r.therapist_name && r.therapist_name !== '-') therapists.add(r.therapist_name);
+                if (r.therapy_type && r.therapy_type !== '-') therapies.add(r.therapy_type);
+            });
+            return { total: list.length, present, absent, pending, children, therapists, therapies };
+        }
 
-        const sortedGroups = Array.from(groupMap.values()).sort((a, b) => a.key.localeCompare(b.key));
-        const colHeading = attDashSessionGroupBy === 'slot' ? 'Time Slot' : 'Session / Therapy Type';
-
-        let html = `
-            <table class="records-table" style="width: 100%; font-size: 0.88rem; border-collapse: collapse;">
-                <thead>
-                    <tr style="background: #f5f3ff; color: #4c1d95; border-bottom: 2px solid #ddd6fe;">
-                        <th style="width: 36px; text-align: center; padding: 8px 6px;"></th>
-                        <th style="text-align: left; padding: 8px 10px;">${colHeading}</th>
-                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Children</th>
-                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Total</th>
-                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Present</th>
-                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Absent</th>
-                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Pending</th>
-                        <th style="text-align: center; padding: 8px 10px; width: 165px;">Attendance Rate</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-
-        let grandTot = 0, grandPres = 0, grandAbs = 0, grandPend = 0;
-
-        sortedGroups.forEach((g, idx) => {
-            const tot = g.sessions.length;
-            const rate = tot > 0 ? Math.round((g.present / tot) * 100) : 0;
-            grandTot += tot;
-            grandPres += g.present;
-            grandAbs += g.absent;
-            grandPend += g.pending;
-
-            const isExpanded = attDashExpandedGroups.has(g.key);
+        function renderRateBar(present, total) {
+            const rate = total > 0 ? Math.round((present / total) * 100) : 0;
             const barColor = rate >= 80 ? '#16a34a' : (rate >= 50 ? '#d97706' : '#dc2626');
             const badgeBg = rate >= 80 ? '#dcfce7' : (rate >= 50 ? '#fef9c3' : '#fee2e2');
             const badgeText = rate >= 80 ? '#166534' : (rate >= 50 ? '#854d0e' : '#991b1b');
-
-            html += `
-                <tr class="att-dash-group-row" data-group-key="${escapeHtmlSafe(g.key)}" style="cursor: pointer; border-bottom: 1px solid #e2e8f0; background: ${isExpanded ? '#faf5ff' : '#fff'}; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='${isExpanded ? '#faf5ff' : '#fff'}'">
-                    <td style="text-align: center; font-weight: 700; color: #6d28d9; padding: 9px 6px;">
-                        <span class="att-dash-chev">${isExpanded ? '▼' : '▶'}</span>
-                    </td>
-                    <td style="padding: 9px 10px;">
-                        <strong style="color: #1e293b; font-size: 0.94rem;">${escapeHtmlSafe(g.key)}</strong>
-                        ${g.therapists.size > 0 ? `<div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">${escapeHtmlSafe(Array.from(g.therapists).join(', '))}</div>` : ''}
-                    </td>
-                    <td style="text-align: center; font-weight: 600; color: #0284c7; padding: 9px 8px;">${g.children.size}</td>
-                    <td style="text-align: center; font-weight: 700; color: #1e293b; padding: 9px 8px;">${tot}</td>
-                    <td style="text-align: center; padding: 9px 8px;">
-                        <span style="background: #dcfce7; color: #166534; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${g.present}</span>
-                    </td>
-                    <td style="text-align: center; padding: 9px 8px;">
-                        <span style="background: ${g.absent > 0 ? '#fee2e2' : '#f1f5f9'}; color: ${g.absent > 0 ? '#991b1b' : '#64748b'}; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${g.absent}</span>
-                    </td>
-                    <td style="text-align: center; padding: 9px 8px;">
-                        <span style="background: ${g.pending > 0 ? '#fef9c3' : '#f1f5f9'}; color: ${g.pending > 0 ? '#854d0e' : '#64748b'}; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${g.pending}</span>
-                    </td>
-                    <td style="padding: 9px 10px;">
-                        <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
-                            <div style="flex: 1; height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; min-width: 65px;">
-                                <div style="width: ${rate}%; height: 100%; background: ${barColor}; border-radius: 4px;"></div>
-                            </div>
-                            <span style="background: ${badgeBg}; color: ${badgeText}; font-weight: 700; padding: 2px 7px; border-radius: 8px; font-size: 0.76rem; min-width: 40px; text-align: center;">${rate}%</span>
-                        </div>
-                    </td>
-                </tr>
+            return `
+                <div style="display: flex; align-items: center; gap: 8px; justify-content: center;">
+                    <div style="flex: 1; height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; min-width: 65px;">
+                        <div style="width: ${rate}%; height: 100%; background: ${barColor}; border-radius: 4px;"></div>
+                    </div>
+                    <span style="background: ${badgeBg}; color: ${badgeText}; font-weight: 700; padding: 2px 7px; border-radius: 8px; font-size: 0.76rem; min-width: 40px; text-align: center;">${rate}%</span>
+                </div>
             `;
+        }
 
-            // Sub-rows: individual sessions under this Therapy / Slot
-            const subRowsHtml = g.sessions
+        function renderSubSessionsRow(expandKey, sessionsList, isExpanded) {
+            const subRowsHtml = sessionsList
                 .slice()
                 .sort((a, b) => {
                     if ((a.date || '') !== (b.date || '')) return (b.date || '').localeCompare(a.date || '');
@@ -4757,8 +4695,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 }).join('');
 
-            html += `
-                <tr class="att-dash-subtable-row" data-parent-key="${escapeHtmlSafe(g.key)}" style="display: ${isExpanded ? 'table-row' : 'none'}; background: #f8fafc;">
+            return `
+                <tr class="att-dash-subtable-row" data-parent-key="${escapeHtmlSafe(expandKey)}" style="display: ${isExpanded ? 'table-row' : 'none'}; background: #f8fafc;">
                     <td colspan="8" style="padding: 8px 14px 12px 36px; border-bottom: 1px solid #cbd5e1;">
                         <div style="background: white; border: 1px solid #e2e8f0; border-radius: 6px; overflow-x: auto;">
                             <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
@@ -4782,14 +4720,161 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                 </tr>
             `;
+        }
+
+        const groupMap = new Map();
+        rows.forEach(r => {
+            let key;
+            if (attDashSessionGroupBy === 'slot') {
+                key = r.time_slot || 'Unspecified Slot';
+            } else if (attDashSessionGroupBy === 'therapist') {
+                key = (r.therapist_name && r.therapist_name !== '-') ? r.therapist_name : 'Unassigned';
+            } else {
+                key = r.therapy_type || 'General Therapy';
+            }
+            if (!groupMap.has(key)) {
+                groupMap.set(key, { key, sessions: [] });
+            }
+            groupMap.get(key).sessions.push(r);
+        });
+
+        const sortedGroups = Array.from(groupMap.values()).sort((a, b) => {
+            if (a.key === 'Unassigned' && b.key !== 'Unassigned') return 1;
+            if (b.key === 'Unassigned' && a.key !== 'Unassigned') return -1;
+            return a.key.localeCompare(b.key);
+        });
+
+        const colHeading = attDashSessionGroupBy === 'slot'
+            ? 'Time Slot'
+            : (attDashSessionGroupBy === 'therapist' ? 'Therapist' : 'Session / Therapy Type');
+
+        let html = `
+            <table class="records-table" style="width: 100%; font-size: 0.88rem; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f5f3ff; color: #4c1d95; border-bottom: 2px solid #ddd6fe;">
+                        <th style="width: 36px; text-align: center; padding: 8px 6px;"></th>
+                        <th style="text-align: left; padding: 8px 10px;">${colHeading}</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Children</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Total</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Present</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Absent</th>
+                        <th style="text-align: center; padding: 8px 8px; width: 90px;">Pending</th>
+                        <th style="text-align: center; padding: 8px 10px; width: 165px;">Attendance Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        let grandTot = 0, grandPres = 0, grandAbs = 0, grandPend = 0;
+
+        sortedGroups.forEach(g => {
+            const stats = summarizeSessions(g.sessions);
+            grandTot += stats.total;
+            grandPres += stats.present;
+            grandAbs += stats.absent;
+            grandPend += stats.pending;
+
+            const topKey = `${attDashSessionGroupBy}::${g.key}`;
+            const isExpanded = attDashExpandedGroups.has(topKey);
+            let subLabel = '';
+            if (attDashSessionGroupBy === 'therapist') {
+                subLabel = stats.therapies.size > 0 ? Array.from(stats.therapies).join(', ') : '';
+            } else if (stats.therapists.size > 0) {
+                subLabel = Array.from(stats.therapists).join(', ');
+            }
+
+            html += `
+                <tr class="att-dash-group-row" data-group-key="${escapeHtmlSafe(topKey)}" style="cursor: pointer; border-bottom: 1px solid #e2e8f0; background: ${isExpanded ? '#faf5ff' : '#fff'}; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='${isExpanded ? '#faf5ff' : '#fff'}'">
+                    <td style="text-align: center; font-weight: 700; color: #6d28d9; padding: 9px 6px;">
+                        <span class="att-dash-chev">${isExpanded ? '▼' : '▶'}</span>
+                    </td>
+                    <td style="padding: 9px 10px;">
+                        <strong style="color: #1e293b; font-size: 0.94rem;">${attDashSessionGroupBy === 'therapist' ? '👤 ' : ''}${escapeHtmlSafe(g.key)}</strong>
+                        ${subLabel ? `<div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">${escapeHtmlSafe(subLabel)}</div>` : ''}
+                    </td>
+                    <td style="text-align: center; font-weight: 600; color: #0284c7; padding: 9px 8px;">${stats.children.size}</td>
+                    <td style="text-align: center; font-weight: 700; color: #1e293b; padding: 9px 8px;">${stats.total}</td>
+                    <td style="text-align: center; padding: 9px 8px;">
+                        <span style="background: #dcfce7; color: #166534; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${stats.present}</span>
+                    </td>
+                    <td style="text-align: center; padding: 9px 8px;">
+                        <span style="background: ${stats.absent > 0 ? '#fee2e2' : '#f1f5f9'}; color: ${stats.absent > 0 ? '#991b1b' : '#64748b'}; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${stats.absent}</span>
+                    </td>
+                    <td style="text-align: center; padding: 9px 8px;">
+                        <span style="background: ${stats.pending > 0 ? '#fef9c3' : '#f1f5f9'}; color: ${stats.pending > 0 ? '#854d0e' : '#64748b'}; font-weight: 700; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">${stats.pending}</span>
+                    </td>
+                    <td style="padding: 9px 10px;">${renderRateBar(stats.present, stats.total)}</td>
+                </tr>
+            `;
+
+            html += renderSubSessionsRow(topKey, g.sessions, isExpanded);
+
+            // Separate per-therapist breakdown rows inside 'By Therapy' (or per-therapy inside 'By Therapist')
+            if (attDashSessionGroupBy === 'therapy' || attDashSessionGroupBy === 'therapist') {
+                const nestedMap = new Map();
+                g.sessions.forEach(r => {
+                    const nKey = attDashSessionGroupBy === 'therapy'
+                        ? ((r.therapist_name && r.therapist_name !== '-') ? r.therapist_name : 'Unassigned')
+                        : (r.therapy_type || 'General Therapy');
+                    if (!nestedMap.has(nKey)) nestedMap.set(nKey, []);
+                    nestedMap.get(nKey).push(r);
+                });
+
+                const sortedNested = Array.from(nestedMap.entries()).sort((a, b) => {
+                    if (a[0] === 'Unassigned' && b[0] !== 'Unassigned') return 1;
+                    if (b[0] === 'Unassigned' && a[0] !== 'Unassigned') return -1;
+                    return a[0].localeCompare(b[0]);
+                });
+
+                // Show nested rows whenever a therapy has multiple therapists (e.g. Physio -> Dr. Belsi Felix, Dr. Vijayasanthi),
+                // or whenever a therapist handles multiple therapies in 'By Therapist' view
+                const shouldShowNested = sortedNested.length > 1 || (attDashSessionGroupBy === 'therapy' && sortedNested.length === 1 && sortedNested[0][0] !== 'Unassigned');
+
+                if (shouldShowNested) {
+                    sortedNested.forEach(([nName, nSessions]) => {
+                        const nStats = summarizeSessions(nSessions);
+                        const nestedExpandKey = `${topKey}::${nName}`;
+                        const isNestedExp = attDashExpandedGroups.has(nestedExpandKey);
+                        const prefix = attDashSessionGroupBy === 'therapy' ? '↳ 👤 ' : '↳ ';
+
+                        html += `
+                            <tr class="att-dash-group-row att-dash-nested-row" data-group-key="${escapeHtmlSafe(nestedExpandKey)}" style="cursor: pointer; border-bottom: 1px solid #f1f5f9; background: ${isNestedExp ? '#f5f3ff' : '#fcfcfd'}; font-size: 0.84rem;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='${isNestedExp ? '#f5f3ff' : '#fcfcfd'}'">
+                                <td style="text-align: center; font-weight: 700; color: #7c3aed; padding: 6px 6px; font-size: 0.72rem;">
+                                    <span class="att-dash-chev">${isNestedExp ? '▼' : '▶'}</span>
+                                </td>
+                                <td style="padding: 6px 10px 6px 26px; color: #334155;">
+                                    <span style="font-weight: 600;">${prefix}${escapeHtmlSafe(nName)}</span>
+                                </td>
+                                <td style="text-align: center; font-weight: 600; color: #0284c7; padding: 6px 8px;">${nStats.children.size}</td>
+                                <td style="text-align: center; font-weight: 700; color: #334155; padding: 6px 8px;">${nStats.total}</td>
+                                <td style="text-align: center; padding: 6px 8px;">
+                                    <span style="background: #dcfce7; color: #166534; font-weight: 700; padding: 1px 7px; border-radius: 10px; font-size: 0.76rem;">${nStats.present}</span>
+                                </td>
+                                <td style="text-align: center; padding: 6px 8px;">
+                                    <span style="background: ${nStats.absent > 0 ? '#fee2e2' : '#f1f5f9'}; color: ${nStats.absent > 0 ? '#991b1b' : '#64748b'}; font-weight: 700; padding: 1px 7px; border-radius: 10px; font-size: 0.76rem;">${nStats.absent}</span>
+                                </td>
+                                <td style="text-align: center; padding: 6px 8px;">
+                                    <span style="background: ${nStats.pending > 0 ? '#fef9c3' : '#f1f5f9'}; color: ${nStats.pending > 0 ? '#854d0e' : '#64748b'}; font-weight: 700; padding: 1px 7px; border-radius: 10px; font-size: 0.76rem;">${nStats.pending}</span>
+                                </td>
+                                <td style="padding: 6px 10px;">${renderRateBar(nStats.present, nStats.total)}</td>
+                            </tr>
+                        `;
+
+                        html += renderSubSessionsRow(nestedExpandKey, nSessions, isNestedExp);
+                    });
+                }
+            }
         });
 
         const grandRate = grandTot > 0 ? Math.round((grandPres / grandTot) * 100) : 0;
+        const unitLabel = attDashSessionGroupBy === 'slot'
+            ? 'Slots'
+            : (attDashSessionGroupBy === 'therapist' ? 'Therapists' : 'Therapies');
         html += `
                 </tbody>
                 <tfoot>
                     <tr style="background: #f8fafc; border-top: 2px solid #cbd5e1; font-weight: 800; font-size: 0.86rem;">
-                        <td colspan="2" style="padding: 9px 10px; color: #334155;">TOTALS (${sortedGroups.length} ${attDashSessionGroupBy === 'slot' ? 'Slots' : 'Therapies'}):</td>
+                        <td colspan="2" style="padding: 9px 10px; color: #334155;">TOTALS (${sortedGroups.length} ${unitLabel}):</td>
                         <td style="text-align: center; padding: 9px 8px; color: #0284c7;">—</td>
                         <td style="text-align: center; padding: 9px 8px; color: #1e3a8a;">${grandTot}</td>
                         <td style="text-align: center; padding: 9px 8px; color: #166534;">${grandPres}</td>
@@ -4803,7 +4888,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         container.innerHTML = html;
 
-        // Wire click-to-expand on each therapy/slot row
+        // Wire click-to-expand on each therapy/therapist/slot row
         container.querySelectorAll('.att-dash-group-row').forEach(row => {
             row.addEventListener('click', () => {
                 const key = row.getAttribute('data-group-key');
@@ -4835,6 +4920,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-att-dash-sess-collapse')?.addEventListener('click', () => toggleDashboardSessionWisePanel(false));
     document.getElementById('btn-att-dash-group-therapy')?.addEventListener('click', () => {
         attDashSessionGroupBy = 'therapy';
+        renderDashboardSessionWiseBreakdown();
+    });
+    document.getElementById('btn-att-dash-group-therapist')?.addEventListener('click', () => {
+        attDashSessionGroupBy = 'therapist';
         renderDashboardSessionWiseBreakdown();
     });
     document.getElementById('btn-att-dash-group-slot')?.addEventListener('click', () => {
@@ -5129,7 +5218,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ]);
 
             const colStyles = {
-                0: { cellWidth: 8,  halign: 'center' }, // #
+                0: { cellWidth: 8, halign: 'center' }, // #
                 1: { cellWidth: 20, halign: 'center' }, // Adm No
                 2: { cellWidth: 38, halign: 'left' },   // Name
                 3: { cellWidth: 22, halign: 'center' }, // Category
@@ -5290,7 +5379,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-        // ── Reports Tab Logic ──────────────────────────────────────────
+    // ── Reports Tab Logic ──────────────────────────────────────────
     const btnGenerateReport = document.getElementById('btn-generate-report');
     if (btnGenerateReport) {
         btnGenerateReport.addEventListener('click', fetchReports);
@@ -5309,7 +5398,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (userRole === 'staff' || userRole === 'staff8' || userRole === 'autism' || userRole === 'asd' || userRole === 'asd' || (userRole === 'admin' && ageFilter !== 'all')) {
                 children = children.filter(child => matchesAgeFilter(child, ageFilter));
             }
-            
+
             select.innerHTML = '<option value="">All Children</option>';
             children.forEach(c => {
                 const opt = document.createElement('option');
@@ -5334,7 +5423,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const therapists = await (await fetch('/api/therapists')).json();
-            
+
             select.innerHTML = '<option value="">All Therapists</option>';
             const uniqueNames = [...new Set(therapists.map(t => t.name))];
             uniqueNames.forEach(name => {
@@ -5427,7 +5516,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         sumP += parseFloat(r.querySelector('[data-field="paid"]')?.value) || 0;
                         sumB += parseFloat(r.querySelector('[data-field="balance"]')?.value) || 0;
                     });
-                    
+
                     const headerRow = reportsTableBody.querySelector(`.accordion-header[data-child-index="${idx}"]`);
                     if (headerRow) {
                         headerRow.querySelector('.header-fee').innerHTML = `<strong>${sumF}</strong>`;
@@ -5471,11 +5560,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     const res = await fetch(`/api/reports/attendance/${id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ 
-                            fee, 
-                            concession, 
-                            paid, 
-                            balance, 
+                        body: JSON.stringify({
+                            fee,
+                            concession,
+                            paid,
+                            balance,
                             to_be_paid: Math.max(0, fee - concession),
                             payment_mode,
                             status
@@ -5526,7 +5615,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    
+
     function initReportDatesDefault() {
         const today = getLocalTodayDateString();
         const singleDate = document.getElementById('report-single-date');
@@ -5671,12 +5760,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('report-start-date')?.addEventListener('change', fetchReports);
     document.getElementById('report-end-date')?.addEventListener('change', fetchReports);
 
-async function fetchReports() {
+    async function fetchReports() {
         const tbody = document.getElementById('reports-table-body');
         const consBody = document.getElementById('consolidated-table-body');
         const consFoot = document.getElementById('consolidated-table-foot');
         if (!tbody) return;
-        
+
         const startDate = document.getElementById('report-start-date')?.value || '';
         const endDate = document.getElementById('report-end-date')?.value || '';
         const childId = document.getElementById('report-child-select')?.value || '';
@@ -5686,7 +5775,7 @@ async function fetchReports() {
         if (endDate) query.push('end_date=' + encodeURIComponent(endDate));
         if (childId) query.push('child_id=' + encodeURIComponent(childId));
         if (userRole === 'autism' || userRole === 'asd') query.push('autism=true');
-        
+
         const url = '/api/reports/attendance' + (query.length ? '?' + query.join('&') : '');
 
         try {
@@ -5696,28 +5785,28 @@ async function fetchReports() {
 
             const resp = await fetch(url);
             const data = await resp.json();
-            
+
             if (!data || data.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="12" style="text-align: center;">No therapy records found for this period.</td></tr>';
                 if (consBody) consBody.innerHTML = '<tr><td colspan="13" style="text-align: center; padding: 25px; color: #64748b;">No therapy records found for this period.</td></tr>';
                 resetDashboardMetrics();
                 return;
             }
-            
+
             // Client-side filtering for Therapist, Pending Balance, and Category
             const therapistFilter = document.getElementById('report-therapist-select')?.value;
             const pendingBalanceOnly = document.getElementById('report-pending-balance')?.checked;
             const ageFilter = document.getElementById('report-age-filter')?.value || 'all';
-            
+
             const filteredData = data.filter(row => {
                 let match = true;
                 if (therapistFilter && row.therapist_name !== therapistFilter) match = false;
                 if (pendingBalanceOnly && (parseFloat(row.balance) || 0) <= 0) match = false;
-                
+
                 if (userRole === 'staff' || userRole === 'staff8' || userRole === 'autism' || userRole === 'asd' || (userRole === 'admin' && ageFilter !== 'all')) {
                     if (!matchesAgeFilter(row, ageFilter)) match = false;
                 }
-                
+
                 return match;
             });
 
@@ -5737,20 +5826,20 @@ async function fetchReports() {
             const grouped = {};
             filteredData.forEach(row => {
                 if (!grouped[row.child_id]) {
-                    grouped[row.child_id] = { 
+                    grouped[row.child_id] = {
                         id: row.child_id,
-                        name: row.child_name || 'Unknown Child', 
+                        name: row.child_name || 'Unknown Child',
                         admission_no: row.child_admission_no || '-',
                         dob: row.child_dob,
                         age: row.child_age,
-                        rows: [], 
+                        rows: [],
                         totalSessions: 0,
                         presentCount: 0,
                         absentCount: 0,
-                        sumFee: 0, 
-                        sumConcession: 0, 
-                        sumPaid: 0, 
-                        sumBalance: 0 
+                        sumFee: 0,
+                        sumConcession: 0,
+                        sumPaid: 0,
+                        sumBalance: 0
                     };
                 }
                 const g = grouped[row.child_id];
@@ -5786,9 +5875,9 @@ async function fetchReports() {
                 sumConcession += group.sumConcession;
                 sumPaid += group.sumPaid;
                 sumBalance += group.sumBalance;
-                
-                const admBadge = (group.admission_no && group.admission_no !== '-') 
-                    ? `<span class="adm-badge" style="display:inline-block; font-size:0.75rem; background:#1e40af; color:#ffffff; border-radius:4px; padding:2px 7px; margin-right:8px; font-weight:700;">${group.admission_no}</span>` 
+
+                const admBadge = (group.admission_no && group.admission_no !== '-')
+                    ? `<span class="adm-badge" style="display:inline-block; font-size:0.75rem; background:#1e40af; color:#ffffff; border-radius:4px; padding:2px 7px; margin-right:8px; font-weight:700;">${group.admission_no}</span>`
                     : '';
 
                 // 1. DETAILED ACCORDION VIEW ROWS
@@ -5806,7 +5895,7 @@ async function fetchReports() {
 
                 // Detail rows
                 group.rows.forEach(row => {
-                    const therapyDisplay = row.sub_therapy 
+                    const therapyDisplay = row.sub_therapy
                         ? `${row.therapy_type}<br><small style="color:gray;">${row.sub_therapy}</small>`
                         : row.therapy_type;
 
@@ -5945,7 +6034,7 @@ async function fetchReports() {
                     const idx = header.getAttribute('data-child-index');
                     const rows = tbody.querySelectorAll(`.accordion-child-${idx}`);
                     const icon = header.querySelector('.toggle-icon');
-                    
+
                     const isExpanded = rows[0].style.display !== 'none';
                     if (isExpanded) {
                         rows.forEach(r => r.style.display = 'none');
@@ -5976,7 +6065,7 @@ async function fetchReports() {
             });
 
             updateAttendanceGraph(filteredData);
-            
+
             // Update Dashboard Metrics
             const totChildrenEl = document.getElementById('metric-total-children');
             if (totChildrenEl) totChildrenEl.textContent = sortedGroups.length;
@@ -6010,7 +6099,7 @@ async function fetchReports() {
             resetDashboardMetrics();
         }
     }
-    
+
     function resetDashboardMetrics() {
         const totChildrenEl = document.getElementById('metric-total-children');
         if (totChildrenEl) totChildrenEl.textContent = '0';
@@ -6121,7 +6210,7 @@ async function fetchReports() {
 
         if (typeof Chart !== 'undefined') {
             const canvasCtx = ctx.getContext('2d');
-            
+
             // Create a cool vibrant gradient for the bars
             const gradient = canvasCtx.createLinearGradient(0, 0, 0, 400);
             gradient.addColorStop(0, '#6366f1'); // Indigo
@@ -6169,7 +6258,7 @@ async function fetchReports() {
                             cornerRadius: 8,
                             displayColors: false,
                             callbacks: {
-                                label: function(context) {
+                                label: function (context) {
                                     return context.parsed.y + ' Session' + (context.parsed.y > 1 ? 's' : '');
                                 }
                             }
@@ -6201,12 +6290,12 @@ async function fetchReports() {
                     }
                 }
             });
-            
+
             if (pieCtx) {
                 if (statusPieChartInstance) {
                     statusPieChartInstance.destroy();
                 }
-                
+
                 const statusCounts = { 'Present': 0, 'Absent / No-Show': 0, 'Cancelled by Parent': 0, 'Cancelled by Clinic': 0 };
                 data.forEach(row => {
                     let s = row.status || 'Present';
@@ -6262,7 +6351,7 @@ async function fetchReports() {
     if (btnPrint) {
         btnPrint.addEventListener('click', () => {
             const isConsolidated = document.getElementById('consolidated-view-area')?.style.display !== 'none' &&
-                                   document.getElementById('btn-view-consolidated')?.classList.contains('btn-primary');
+                document.getElementById('btn-view-consolidated')?.classList.contains('btn-primary');
             if (isConsolidated) {
                 printConsolidatedPaymentReport();
             } else {
@@ -6287,7 +6376,7 @@ async function fetchReports() {
     if (btnExportStatementPdf) {
         btnExportStatementPdf.addEventListener('click', generateStatementPdf);
     }
-    
+
     const btnExportCSV = document.getElementById('btn-export-csv');
     if (btnExportCSV) {
         btnExportCSV.addEventListener('click', () => {
@@ -6302,7 +6391,7 @@ async function fetchReports() {
                     return;
                 }
                 let csvContent = "\uFEFF#,Admission No,Child Name,Total Sessions,Attended (Present),Absent / Cancelled,Attendance Rate %,Billed Amount (INR),Concession (INR),Paid Amount (INR),Pending Balance (INR),Payment Status\n";
-                
+
                 const sortedGroups = [...consData].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
                 let sumFee = 0, sumConc = 0, sumPaid = 0, sumBal = 0, totSess = 0, totPres = 0, totAbs = 0;
 
@@ -6457,7 +6546,7 @@ async function fetchReports() {
         `).join('');
     }
 
-    window.saveTherapyFeeByIndex = function(idx) {
+    window.saveTherapyFeeByIndex = function (idx) {
         const item = dynamicTherapyFees[idx];
         if (!item) return;
         const inp = document.getElementById(`fee-inp-${idx}`);
@@ -6465,13 +6554,13 @@ async function fetchReports() {
         saveTherapyFee(item.therapy_type, feeVal);
     };
 
-    window.deleteTherapyFeeByIndex = function(idx) {
+    window.deleteTherapyFeeByIndex = function (idx) {
         const item = dynamicTherapyFees[idx];
         if (!item) return;
         deleteTherapyFee(item.id, item.therapy_type);
     };
 
-    window.saveTherapyFee = async function(therapyType, newFeeVal) {
+    window.saveTherapyFee = async function (therapyType, newFeeVal) {
         const numFee = parseFloat(newFeeVal) || 0;
         try {
             const resp = await fetch('/api/therapy-fees', {
@@ -6500,7 +6589,7 @@ async function fetchReports() {
         }
     };
 
-    window.deleteTherapyFee = async function(id, therapyType) {
+    window.deleteTherapyFee = async function (id, therapyType) {
         if (!confirm(`Are you sure you want to remove the therapy "${therapyType}"?`)) return;
         try {
             const resp = await fetch('/api/therapy-fees/' + id, { method: 'DELETE' });
@@ -6583,12 +6672,12 @@ async function fetchReports() {
             } else {
                 dynamicTherapists = [];
             }
-            
+
             if (dynamicTherapists.length === 0) {
                 dynamicTherapists = DEFAULT_THERAPISTS.map((name, idx) => ({ id: idx + 1, name }));
             }
-            
-            tbody.innerHTML = dynamicTherapists.map(t => 
+
+            tbody.innerHTML = dynamicTherapists.map(t =>
                 `<tr>
                     <td><strong>${t.name}</strong></td>
                     <td style="text-align: center;">
@@ -6596,7 +6685,7 @@ async function fetchReports() {
                     </td>
                 </tr>`
             ).join('');
-            
+
             populateTherapistDropdowns();
         } catch (err) {
             tbody.innerHTML = '<tr><td colspan="2" style="text-align: center; color: red;">Failed to load therapists.</td></tr>';
@@ -6632,7 +6721,7 @@ async function fetchReports() {
         }
     }
 
-    window.deleteTherapist = async function(id, name) {
+    window.deleteTherapist = async function (id, name) {
         const label = name ? ` "${name}"` : '';
         if (!confirm(`Are you sure you want to remove therapist${label}?`)) return;
         try {
@@ -7082,10 +7171,10 @@ async function fetchReports() {
             const cid = String(child.id);
             const isChecked = selectedFilterChildIds.has(cid);
             const sessionsCount = currentScheduleData.filter(s => s.child_id === child.id).length;
-            const schedBadge = sessionsCount > 0 
+            const schedBadge = sessionsCount > 0
                 ? `<span class="multiselect-sched-pill" title="${sessionsCount} session(s) scheduled today">● ${sessionsCount} sched</span>`
                 : '';
-            const admBadge = child.admission_no 
+            const admBadge = child.admission_no
                 ? `<span class="multiselect-adm-tag">${child.admission_no}</span>`
                 : '';
 
@@ -7134,14 +7223,14 @@ async function fetchReports() {
         }
 
         if (countEl) {
-            countEl.textContent = totalSelected === 0 
-                ? `All (${totalPermitted})` 
+            countEl.textContent = totalSelected === 0
+                ? `All (${totalPermitted})`
                 : `${totalSelected} of ${totalPermitted} selected`;
         }
 
         if (footerStatus) {
-            footerStatus.textContent = totalSelected === 0 
-                ? 'Showing all children' 
+            footerStatus.textContent = totalSelected === 0
+                ? 'Showing all children'
                 : `Showing ${totalSelected} selected child(ren)`;
         }
 
@@ -7151,7 +7240,7 @@ async function fetchReports() {
         }
     }
 
-    
+
     function isScheduleCutoffPassed(schedDate) {
         if (!schedDate) return false;
         const now = new Date();
@@ -7196,7 +7285,7 @@ async function fetchReports() {
         }
 
         if (filteredChildren.length === 0) {
-            const msg = selectedFilterChildIds.size > 0 
+            const msg = selectedFilterChildIds.size > 0
                 ? 'No therapy sessions found for the selected child(ren) on this date.'
                 : 'No therapy sessions scheduled for this date.';
             tbody.innerHTML = `<tr><td colspan="14" style="text-align: center; color: var(--text-light); padding: 25px;">${msg}</td></tr>`;
@@ -7229,11 +7318,11 @@ async function fetchReports() {
                             </div>
                         </div>
                      </td>`;
-            
+
             TIME_SLOTS.forEach(slot => {
                 const slotKey = `${child.id}_${slot}`;
                 const pending = (typeof pendingScheduleChanges !== 'undefined') ? pendingScheduleChanges.get(slotKey) : null;
-                
+
                 if (pending && pending.action === 'delete') {
                     html += `<td data-child="${child.id}" data-childadm="${child.admission_no || ''}" data-childname="${child.name}" data-slot="${slot}">
                                 <div class="pending-delete-cell" title="Marked for deletion (Unsaved)"></div>
@@ -7242,7 +7331,7 @@ async function fetchReports() {
                 }
 
                 const block = currentScheduleData.find(s => s.child_id === child.id && s.time_slot === slot);
-                
+
                 if (block) {
                     const therapistColor = getTherapistColor(block.therapist_name);
                     const colorClass = therapistColor.className;
@@ -7294,7 +7383,7 @@ async function fetchReports() {
                     html += `<td data-child="${child.id}" data-childadm="${child.admission_no || ''}" data-childname="${child.name}" data-slot="${slot}"></td>`;
                 }
             });
-            
+
             html += `</tr>`;
         });
         tbody.innerHTML = html;
@@ -7514,7 +7603,7 @@ async function fetchReports() {
         if (currentActiveAttTd) {
             const td = currentActiveAttTd;
             schedAttPopover.classList.remove('show');
-            
+
             const childId = td.dataset.child;
             const childName = td.dataset.childname;
             const childAdm = td.dataset.childadm ? `[${td.dataset.childadm}] ` : '';
@@ -7693,7 +7782,7 @@ async function fetchReports() {
         document.getElementById('schedule-therapist').value = '';
         const deleteBtn = document.getElementById('btn-delete-schedule');
         if (deleteBtn) deleteBtn.style.display = 'none';
-        
+
         scheduleModal.classList.add('show');
     });
 
@@ -7999,8 +8088,8 @@ async function fetchReports() {
         // Build Table Body
         let tableBodyHtml = '<tbody>';
         targetChildren.forEach((child, index) => {
-            const admBadge = child.admission_no 
-                ? `<span style="display:inline-block; font-size:8.5pt; color:#1e40af; font-weight:700;">[${child.admission_no}]</span> ` 
+            const admBadge = child.admission_no
+                ? `<span style="display:inline-block; font-size:8.5pt; color:#1e40af; font-weight:700;">[${child.admission_no}]</span> `
                 : '';
             const initAge = getChildInitialAge(child);
             const curAge = getChildCurrentAge(child);
@@ -8333,7 +8422,7 @@ async function fetchReports() {
                         fontSize: 8.2
                     }
                 },
-                didParseCell: function(data) {
+                didParseCell: function (data) {
                     if (data.section === 'body' && data.column.dataKey !== 'name') {
                         const text = data.cell.raw || '';
                         if (text) {
@@ -8365,7 +8454,7 @@ async function fetchReports() {
                         }
                     }
                 },
-                didDrawPage: function(data) {
+                didDrawPage: function (data) {
                     const pageCount = doc.internal.getNumberOfPages();
                     doc.setFontSize(6.5);
                     doc.setTextColor(148, 163, 184);
@@ -8605,7 +8694,7 @@ async function fetchReports() {
             const isChecked = selectedScheduleChildIds.has(String(child.id));
             const blocks = currentScheduleData.filter(s => s.child_id == child.id);
             const badge = child.admission_no ? `<span style="color:#1e40af; font-weight:600;">[${child.admission_no}]</span> ` : '';
-            const sessionText = blocks.length > 0 
+            const sessionText = blocks.length > 0
                 ? `<span style="color:#16a34a; font-weight:600; font-size:0.75rem;">(${blocks.length} session${blocks.length > 1 ? 's' : ''})</span>`
                 : `<span style="color:#94a3b8; font-size:0.75rem;">(none)</span>`;
 
@@ -8707,7 +8796,7 @@ async function fetchReports() {
             try {
                 await navigator.clipboard.writeText(text);
                 copied = true;
-            } catch (err) {}
+            } catch (err) { }
         }
 
         if (!copied) {
@@ -8721,7 +8810,7 @@ async function fetchReports() {
                 ta.select();
                 copied = document.execCommand('copy');
                 document.body.removeChild(ta);
-            } catch (err) {}
+            } catch (err) { }
         }
 
         if (copied) {
@@ -8747,7 +8836,7 @@ async function fetchReports() {
 
         // Also copy to clipboard for convenience
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).catch(() => {});
+            navigator.clipboard.writeText(text).catch(() => { });
         }
 
         const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
@@ -8858,8 +8947,8 @@ async function fetchReports() {
 
             const formatFieldKey = (k) => {
                 return k.replace(/_/g, ' ')
-                        .replace(/-/g, ' ')
-                        .replace(/\b\w/g, l => l.toUpperCase());
+                    .replace(/-/g, ' ')
+                    .replace(/\b\w/g, l => l.toUpperCase());
             };
 
             const formatFieldValue = (val) => {
@@ -9041,8 +9130,8 @@ async function fetchReports() {
                 const fee = parseFloat(row.fee) || 0;
                 const concession = parseFloat(row.concession) || 0;
                 const paid = parseFloat(row.paid) || 0;
-                const bal = (row.balance !== undefined && row.balance !== null && row.balance !== '') 
-                    ? (parseFloat(row.balance) || 0) 
+                const bal = (row.balance !== undefined && row.balance !== null && row.balance !== '')
+                    ? (parseFloat(row.balance) || 0)
                     : Math.max(0, fee - concession - paid);
 
                 totalFee += fee;
@@ -9050,8 +9139,8 @@ async function fetchReports() {
                 totalPaid += paid;
                 totalBal += bal;
 
-                const therapyText = row.therapy_type 
-                    ? (row.therapy_type + (row.sub_therapy ? ` (${row.sub_therapy})` : '')) 
+                const therapyText = row.therapy_type
+                    ? (row.therapy_type + (row.sub_therapy ? ` (${row.sub_therapy})` : ''))
                     : '-';
 
                 const feeText = fee > 0 ? 'Rs.' + fee : '0';
@@ -9084,31 +9173,31 @@ async function fetchReports() {
             ]);
 
             const a5ColStyles = {
-                0:  { cellWidth: 4,    halign: 'center' },      // #
-                1:  { cellWidth: 13,   halign: 'center' },      // Date
-                2:  { cellWidth: 20,   halign: 'left' },        // Child Name
-                3:  { cellWidth: 13,   halign: 'center' },      // Time
-                4:  { cellWidth: 18,   halign: 'left' },        // Therapy
-                5:  { cellWidth: 16,   halign: 'left' },        // Therapist
-                6:  { cellWidth: 11,   halign: 'right' },       // Fee (Rs.)
-                7:  { cellWidth: 10,   halign: 'right' },       // Conc.
-                8:  { cellWidth: 11,   halign: 'right' },       // Paid (Rs.)
-                9:  { cellWidth: 10,   halign: 'center' },      // Mode
-                10: { cellWidth: 14,   halign: 'right' }        // Balance
+                0: { cellWidth: 4, halign: 'center' },      // #
+                1: { cellWidth: 13, halign: 'center' },      // Date
+                2: { cellWidth: 20, halign: 'left' },        // Child Name
+                3: { cellWidth: 13, halign: 'center' },      // Time
+                4: { cellWidth: 18, halign: 'left' },        // Therapy
+                5: { cellWidth: 16, halign: 'left' },        // Therapist
+                6: { cellWidth: 11, halign: 'right' },       // Fee (Rs.)
+                7: { cellWidth: 10, halign: 'right' },       // Conc.
+                8: { cellWidth: 11, halign: 'right' },       // Paid (Rs.)
+                9: { cellWidth: 10, halign: 'center' },      // Mode
+                10: { cellWidth: 14, halign: 'right' }        // Balance
             };
 
             const a4ColStyles = {
-                0:  { cellWidth: 6,    halign: 'center' },      // #
-                1:  { cellWidth: 17,   halign: 'center' },      // Date
-                2:  { cellWidth: 26,   halign: 'left' },        // Child Name
-                3:  { cellWidth: 18,   halign: 'center' },      // Time
-                4:  { cellWidth: 29,   halign: 'left' },        // Therapy
-                5:  { cellWidth: 25,   halign: 'left' },        // Therapist
-                6:  { cellWidth: 15,   halign: 'right' },       // Fee (Rs.)
-                7:  { cellWidth: 14,   halign: 'right' },       // Conc.
-                8:  { cellWidth: 15,   halign: 'right' },       // Paid (Rs.)
-                9:  { cellWidth: 14,   halign: 'center' },      // Mode
-                10: { cellWidth: 17,   halign: 'right' }        // Balance
+                0: { cellWidth: 6, halign: 'center' },      // #
+                1: { cellWidth: 17, halign: 'center' },      // Date
+                2: { cellWidth: 26, halign: 'left' },        // Child Name
+                3: { cellWidth: 18, halign: 'center' },      // Time
+                4: { cellWidth: 29, halign: 'left' },        // Therapy
+                5: { cellWidth: 25, halign: 'left' },        // Therapist
+                6: { cellWidth: 15, halign: 'right' },       // Fee (Rs.)
+                7: { cellWidth: 14, halign: 'right' },       // Conc.
+                8: { cellWidth: 15, halign: 'right' },       // Paid (Rs.)
+                9: { cellWidth: 14, halign: 'center' },      // Mode
+                10: { cellWidth: 17, halign: 'right' }        // Balance
             };
 
             doc.autoTable({
@@ -9419,16 +9508,16 @@ async function fetchReports() {
             ]);
 
             const colStyles = {
-                0:  { cellWidth: 8,  halign: 'center' }, // #
-                1:  { cellWidth: 20, halign: 'center' }, // Adm No
-                2:  { cellWidth: 48, halign: 'left' },   // Child Name
-                3:  { cellWidth: 18, halign: 'center' }, // Sessions
-                4:  { cellWidth: 18, halign: 'center' }, // Attended
-                5:  { cellWidth: 18, halign: 'center' }, // Absent
-                6:  { cellWidth: 18, halign: 'center' }, // Att Rate
-                7:  { cellWidth: 26, halign: 'right' },  // Fee
-                8:  { cellWidth: 26, halign: 'right' },  // Concession
-                9:  { cellWidth: 26, halign: 'right' },  // Paid
+                0: { cellWidth: 8, halign: 'center' }, // #
+                1: { cellWidth: 20, halign: 'center' }, // Adm No
+                2: { cellWidth: 48, halign: 'left' },   // Child Name
+                3: { cellWidth: 18, halign: 'center' }, // Sessions
+                4: { cellWidth: 18, halign: 'center' }, // Attended
+                5: { cellWidth: 18, halign: 'center' }, // Absent
+                6: { cellWidth: 18, halign: 'center' }, // Att Rate
+                7: { cellWidth: 26, halign: 'right' },  // Fee
+                8: { cellWidth: 26, halign: 'right' },  // Concession
+                9: { cellWidth: 26, halign: 'right' },  // Paid
                 10: { cellWidth: 26, halign: 'right' },  // Balance
                 11: { cellWidth: 29, halign: 'center' }  // Status
             };
@@ -9639,7 +9728,7 @@ async function fetchReports() {
             if (typeof doc.autoPrint === 'function') {
                 doc.autoPrint({ variant: 'non-conform' });
             }
-        } catch (e) {}
+        } catch (e) { }
 
         try {
             const blob = doc.output('blob');
@@ -9694,8 +9783,8 @@ async function fetchReports() {
             const fee = parseFloat(row.fee) || 0;
             const concession = parseFloat(row.concession) || 0;
             const paid = parseFloat(row.paid) || 0;
-            const bal = (row.balance !== undefined && row.balance !== null && row.balance !== '') 
-                ? (parseFloat(row.balance) || 0) 
+            const bal = (row.balance !== undefined && row.balance !== null && row.balance !== '')
+                ? (parseFloat(row.balance) || 0)
                 : Math.max(0, fee - concession - paid);
 
             totalFee += fee;
@@ -9703,8 +9792,8 @@ async function fetchReports() {
             totalPaid += paid;
             totalBal += bal;
 
-            const therapyText = row.therapy_type 
-                ? (escapeHtmlSafe(row.therapy_type) + (row.sub_therapy ? ` (${escapeHtmlSafe(row.sub_therapy)})` : '')) 
+            const therapyText = row.therapy_type
+                ? (escapeHtmlSafe(row.therapy_type) + (row.sub_therapy ? ` (${escapeHtmlSafe(row.sub_therapy)})` : ''))
                 : '-';
             const balColor = bal > 0 ? '#dc2626' : '#166534';
 
@@ -10363,7 +10452,7 @@ async function fetchReports() {
                     catBadge = '<span style="background:#eff6ff; color:#1e40af; font-weight:700; padding:2px 8px; border-radius:4px; font-size:0.75rem;">Under 8 (EIC)</span>';
                 }
 
-                const admBadge = (group.admission_no && group.admission_no !== '-') 
+                const admBadge = (group.admission_no && group.admission_no !== '-')
                     ? `<span style="display:inline-block; font-size:0.78rem; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; border-radius:4px; padding:2px 8px; font-weight:700;">${group.admission_no}</span>`
                     : '<span style="color:#94a3b8;">—</span>';
 
@@ -10616,17 +10705,17 @@ async function fetchReports() {
             ]);
 
             const colStyles = {
-                0:  { cellWidth: 8,   halign: 'center' },
-                1:  { cellWidth: 20,  halign: 'center' },
-                2:  { cellWidth: 42,  halign: 'left' },
-                3:  { cellWidth: 24,  halign: 'center' },
-                4:  { cellWidth: 30,  halign: 'center' },
-                5:  { cellWidth: 20,  halign: 'center' },
-                6:  { cellWidth: 18,  halign: 'center' },
-                7:  { cellWidth: 18,  halign: 'center' },
-                8:  { cellWidth: 20,  halign: 'center' },
-                9:  { cellWidth: 55,  halign: 'left' },
-                10: { cellWidth: 26,  halign: 'center' }
+                0: { cellWidth: 8, halign: 'center' },
+                1: { cellWidth: 20, halign: 'center' },
+                2: { cellWidth: 42, halign: 'left' },
+                3: { cellWidth: 24, halign: 'center' },
+                4: { cellWidth: 30, halign: 'center' },
+                5: { cellWidth: 20, halign: 'center' },
+                6: { cellWidth: 18, halign: 'center' },
+                7: { cellWidth: 18, halign: 'center' },
+                8: { cellWidth: 20, halign: 'center' },
+                9: { cellWidth: 55, halign: 'left' },
+                10: { cellWidth: 26, halign: 'center' }
             };
 
             doc.autoTable({
@@ -11215,7 +11304,7 @@ async function fetchReports() {
                             });
                             if (putResp.ok) ok = true;
                         }
-                        
+
                         if (!ok) {
                             const postResp = await fetch('/api/schedules/mark-attendance', {
                                 method: 'POST',
@@ -11435,15 +11524,20 @@ async function fetchReports() {
                 doc.text(k.val, x + cardW / 2, kpiY + 9.5, { align: 'center' });
             });
 
-            // ── Section 1: Session-wise Summary Breakdown (By Therapy / Time Slot) ──
-            const groupBySlot = (typeof attDashSessionGroupBy !== 'undefined' && attDashSessionGroupBy === 'slot');
+            // ── Section 1: Session-wise Summary Breakdown (By Therapy / By Therapist / By Time Slot) ──
+            const groupMode = (typeof attDashSessionGroupBy !== 'undefined') ? attDashSessionGroupBy : 'therapy';
             const summaryMap = new Map();
             data.rows.forEach(r => {
-                const key = groupBySlot ? (r.time_slot || 'Unspecified Slot') : (r.therapy_type || 'General Therapy');
+                const key = groupMode === 'slot'
+                    ? (r.time_slot || 'Unspecified Slot')
+                    : (groupMode === 'therapist'
+                        ? ((r.therapist_name && r.therapist_name !== '-') ? r.therapist_name : 'Unassigned')
+                        : (r.therapy_type || 'General Therapy'));
                 if (!summaryMap.has(key)) {
-                    summaryMap.set(key, { key, total: 0, present: 0, absent: 0, pending: 0, children: new Set(), therapists: new Set() });
+                    summaryMap.set(key, { key, total: 0, present: 0, absent: 0, pending: 0, children: new Set(), therapists: new Set(), therapies: new Set(), rows: [] });
                 }
                 const g = summaryMap.get(key);
+                g.rows.push(r);
                 g.total++;
                 const st = r.status || 'Pending';
                 if (st === 'Present') g.present++;
@@ -11451,33 +11545,74 @@ async function fetchReports() {
                 else g.pending++;
                 if (r.child_id) g.children.add(String(r.child_id));
                 if (r.therapist_name && r.therapist_name !== '-') g.therapists.add(r.therapist_name);
+                if (r.therapy_type && r.therapy_type !== '-') g.therapies.add(r.therapy_type);
             });
 
             const sortedSummary = Array.from(summaryMap.values()).sort((a, b) => a.key.localeCompare(b.key));
-            const summaryTitle = groupBySlot ? '1. SESSION-WISE SUMMARY BY TIME SLOT' : '1. SESSION-WISE SUMMARY BY THERAPY TYPE';
+            const summaryTitle = groupMode === 'slot'
+                ? '1. SESSION-WISE SUMMARY BY TIME SLOT'
+                : (groupMode === 'therapist' ? '1. SESSION-WISE SUMMARY BY THERAPIST' : '1. SESSION-WISE SUMMARY BY THERAPY & THERAPIST');
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9);
             doc.setTextColor(91, 33, 182);
             doc.text(summaryTitle, margin, 50);
 
-            const sumHeaders = [['#', groupBySlot ? 'Time Slot' : 'Session / Therapy Type', 'Therapist(s)', 'Children', 'Total', 'Present', 'Absent', 'Pending', 'Att. Rate']];
-            const sumBody = sortedSummary.map((g, idx) => {
+            const sumCol2 = groupMode === 'therapist' ? 'Therapies Handled' : 'Therapist(s)';
+            const sumHeaders = [['#', groupMode === 'slot' ? 'Time Slot' : (groupMode === 'therapist' ? 'Therapist' : 'Session / Therapy Type'), sumCol2, 'Children', 'Total', 'Present', 'Absent', 'Pending', 'Att. Rate']];
+            const sumBody = [];
+            sortedSummary.forEach((g, idx) => {
                 const rate = g.total > 0 ? Math.round((g.present / g.total) * 100) : 0;
-                return [
+                const secondary = groupMode === 'therapist'
+                    ? (Array.from(g.therapies).join(', ') || '-')
+                    : (Array.from(g.therapists).join(', ') || '-');
+                sumBody.push([
                     String(idx + 1),
                     g.key,
-                    Array.from(g.therapists).join(', ') || '-',
+                    secondary,
                     String(g.children.size),
                     String(g.total),
                     String(g.present),
                     String(g.absent),
                     String(g.pending),
                     `${rate}%`
-                ];
+                ]);
+
+                // Include per-therapist sub-rows in Therapy mode when a therapy has multiple therapists
+                if (groupMode === 'therapy') {
+                    const tMap = new Map();
+                    g.rows.forEach(r => {
+                        const tName = (r.therapist_name && r.therapist_name !== '-') ? r.therapist_name : 'Unassigned';
+                        if (!tMap.has(tName)) tMap.set(tName, { total: 0, present: 0, absent: 0, pending: 0, children: new Set() });
+                        const ts = tMap.get(tName);
+                        ts.total++;
+                        const st = r.status || 'Pending';
+                        if (st === 'Present') ts.present++;
+                        else if (st === 'Absent') ts.absent++;
+                        else ts.pending++;
+                        if (r.child_id) ts.children.add(String(r.child_id));
+                    });
+                    if (tMap.size > 1) {
+                        Array.from(tMap.entries()).sort((a, b) => a[0].localeCompare(b[0])).forEach(([tName, ts]) => {
+                            const tRate = ts.total > 0 ? Math.round((ts.present / ts.total) * 100) : 0;
+                            sumBody.push([
+                                '',
+                                `   -> ${tName}`,
+                                'Therapist Breakdown',
+                                String(ts.children.size),
+                                String(ts.total),
+                                String(ts.present),
+                                String(ts.absent),
+                                String(ts.pending),
+                                `${tRate}%`
+                            ]);
+                        });
+                    }
+                }
             });
+            const sumUnit = groupMode === 'slot' ? 'Slots' : (groupMode === 'therapist' ? 'Therapists' : 'Therapies');
             sumBody.push([
                 '',
-                `TOTALS (${sortedSummary.length} ${groupBySlot ? 'Slots' : 'Therapies'})`,
+                `TOTALS (${sortedSummary.length} ${sumUnit})`,
                 '-',
                 '-',
                 String(data.totalSessions),
@@ -11507,8 +11642,8 @@ async function fetchReports() {
                 },
                 columnStyles: {
                     0: { halign: 'center', cellWidth: 10 },
-                    1: { halign: 'left', cellWidth: 48, fontStyle: 'bold' },
-                    2: { halign: 'left', cellWidth: 85 },
+                    1: { halign: 'left', cellWidth: 52, fontStyle: 'bold' },
+                    2: { halign: 'left', cellWidth: 81 },
                     3: { halign: 'center', cellWidth: 20 },
                     4: { halign: 'center', cellWidth: 20 },
                     5: { halign: 'center', cellWidth: 22 },
@@ -11518,11 +11653,19 @@ async function fetchReports() {
                 },
                 didParseCell: (hookData) => {
                     if (hookData.section === 'body') {
-                        if (hookData.row.index === sumBody.length - 1) {
+                        const isTotal = hookData.row.index === sumBody.length - 1;
+                        const firstCol = sumBody[hookData.row.index]?.[0];
+                        const isSubRow = !isTotal && firstCol === '';
+                        if (isTotal) {
                             hookData.cell.styles.fontStyle = 'bold';
                             hookData.cell.styles.fillColor = [245, 243, 255];
                             hookData.cell.styles.textColor = [76, 29, 149];
                         } else {
+                            if (isSubRow) {
+                                hookData.cell.styles.fillColor = [248, 250, 252];
+                                if (hookData.column.index === 1) hookData.cell.styles.fontStyle = 'normal';
+                                if (hookData.column.index === 2) hookData.cell.styles.textColor = [100, 116, 139];
+                            }
                             if (hookData.column.index === 5) hookData.cell.styles.textColor = [22, 101, 52];
                             if (hookData.column.index === 6) hookData.cell.styles.textColor = [185, 28, 28];
                             if (hookData.column.index === 7) hookData.cell.styles.textColor = [180, 83, 9];
@@ -11538,7 +11681,103 @@ async function fetchReports() {
                 }
             });
 
-            // ── Section 2: Detailed Session-by-Session Records ──
+            // ── Section 2: Dedicated Therapist-wise Breakdown (when not already primary table) ──
+            let nextSecNum = 2;
+            if (groupMode !== 'therapist') {
+                const thMap = new Map();
+                data.rows.forEach(r => {
+                    const tName = (r.therapist_name && r.therapist_name !== '-') ? r.therapist_name : 'Unassigned';
+                    if (!thMap.has(tName)) thMap.set(tName, { name: tName, total: 0, present: 0, absent: 0, pending: 0, children: new Set(), therapies: new Set() });
+                    const tg = thMap.get(tName);
+                    tg.total++;
+                    const st = r.status || 'Pending';
+                    if (st === 'Present') tg.present++;
+                    else if (st === 'Absent') tg.absent++;
+                    else tg.pending++;
+                    if (r.child_id) tg.children.add(String(r.child_id));
+                    if (r.therapy_type && r.therapy_type !== '-') tg.therapies.add(r.therapy_type);
+                });
+                const sortedTherapists = Array.from(thMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+                let thTitleY = doc.lastAutoTable.finalY + 9;
+                if (thTitleY + 28 > pageHeight - 15) {
+                    doc.addPage();
+                    thTitleY = 18;
+                }
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.setTextColor(15, 118, 110);
+                doc.text(`${nextSecNum}. THERAPIST-WISE ATTENDANCE BREAKDOWN`, margin, thTitleY);
+                nextSecNum++;
+
+                const thBody = sortedTherapists.map((tg, idx) => {
+                    const rate = tg.total > 0 ? Math.round((tg.present / tg.total) * 100) : 0;
+                    return [
+                        String(idx + 1),
+                        tg.name,
+                        Array.from(tg.therapies).join(', ') || '-',
+                        String(tg.children.size),
+                        String(tg.total),
+                        String(tg.present),
+                        String(tg.absent),
+                        String(tg.pending),
+                        `${rate}%`
+                    ];
+                });
+                thBody.push([
+                    '',
+                    `TOTALS (${sortedTherapists.length} Therapists)`,
+                    '-',
+                    '-',
+                    String(data.totalSessions),
+                    String(data.presentSessions),
+                    String(data.absentSessions),
+                    String(data.pendingSessions),
+                    `${data.overallRate}%`
+                ]);
+
+                doc.autoTable({
+                    startY: thTitleY + 3,
+                    head: [['#', 'Therapist Name', 'Therapies Handled', 'Children', 'Total', 'Present', 'Absent', 'Pending', 'Att. Rate']],
+                    body: thBody,
+                    margin: { left: margin, right: margin, bottom: 20 },
+                    theme: 'grid',
+                    styles: { fontSize: 7.5, cellPadding: 2, overflow: 'linebreak', textColor: [30, 41, 59] },
+                    headStyles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+                    columnStyles: {
+                        0: { halign: 'center', cellWidth: 10 },
+                        1: { halign: 'left', cellWidth: 52, fontStyle: 'bold' },
+                        2: { halign: 'left', cellWidth: 81 },
+                        3: { halign: 'center', cellWidth: 20 },
+                        4: { halign: 'center', cellWidth: 20 },
+                        5: { halign: 'center', cellWidth: 22 },
+                        6: { halign: 'center', cellWidth: 22 },
+                        7: { halign: 'center', cellWidth: 22 },
+                        8: { halign: 'center', cellWidth: 24 }
+                    },
+                    didParseCell: (hookData) => {
+                        if (hookData.section === 'body') {
+                            if (hookData.row.index === thBody.length - 1) {
+                                hookData.cell.styles.fontStyle = 'bold';
+                                hookData.cell.styles.fillColor = [240, 253, 250];
+                                hookData.cell.styles.textColor = [17, 94, 89];
+                            } else {
+                                if (hookData.column.index === 5) hookData.cell.styles.textColor = [22, 101, 52];
+                                if (hookData.column.index === 6) hookData.cell.styles.textColor = [185, 28, 28];
+                                if (hookData.column.index === 7) hookData.cell.styles.textColor = [180, 83, 9];
+                                if (hookData.column.index === 8) hookData.cell.styles.fontStyle = 'bold';
+                            }
+                        }
+                    },
+                    didDrawPage: (pageData) => {
+                        doc.setFontSize(7);
+                        doc.setTextColor(148, 163, 184);
+                        doc.text(`Page ${pageData.pageNumber}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
+                        doc.text('Child Development & Early Intervention Centre — Session-wise Attendance Report', margin, pageHeight - 6);
+                    }
+                });
+            }
+
+            // ── Section 3: Detailed Session-by-Session Records ──
             let detailTitleY = doc.lastAutoTable.finalY + 9;
             if (detailTitleY + 28 > pageHeight - 15) {
                 doc.addPage();
@@ -11547,7 +11786,7 @@ async function fetchReports() {
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9);
             doc.setTextColor(30, 58, 138);
-            doc.text('2. DETAILED SESSION-BY-SESSION ATTENDANCE RECORDS', margin, detailTitleY);
+            doc.text(`${nextSecNum}. DETAILED SESSION-BY-SESSION ATTENDANCE RECORDS`, margin, detailTitleY);
 
             const sortedDetailRows = data.rows.slice().sort((a, b) => {
                 if ((a.date || '') !== (b.date || '')) return (b.date || '').localeCompare(a.date || '');
@@ -11896,7 +12135,7 @@ async function fetchReports() {
             }
 
             const rowsHtml = presentList.map((group, idx) => {
-                const therapiesText = group.presentSessions.map(s => 
+                const therapiesText = group.presentSessions.map(s =>
                     `${escapeHtmlSafe(s.therapy_type)} (${s.time_slot || '-'})`
                 ).join(', ');
                 const therapistsText = [...new Set(group.presentSessions.map(s => s.therapist_name).filter(Boolean))].join(', ') || '—';
@@ -12141,7 +12380,7 @@ async function fetchReports() {
         if (!modal) return;
 
         document.getElementById('progress-modal-title').textContent = `📈 Growth & Progress Trajectory — ${child.name}`;
-        document.getElementById('progress-modal-subtitle').textContent = 
+        document.getElementById('progress-modal-subtitle').textContent =
             `${child.sex || ''} · DOB: ${child.dob || 'Not specified'} · Mobile: ${child.mobile || 'None'}`;
 
         modal.classList.add('show');
@@ -12191,14 +12430,14 @@ async function fetchReports() {
                 if (bmiChartInstance) bmiChartInstance.destroy();
 
                 const sortedAssessments = [...assessments].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-                
+
                 let labels = [];
                 let childValues = [];
                 let baselineValues = [];
 
                 sortedAssessments.forEach((a, i) => {
                     const d = a.data || {};
-                    const label = a.created_at ? new Date(a.created_at).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }) : `Visit ${i+1}`;
+                    const label = a.created_at ? new Date(a.created_at).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }) : `Visit ${i + 1}`;
                     labels.push(label);
 
                     let weight = parseFloat(d.weight || d.child_weight || d.birth_weight || d.wt);
@@ -12411,8 +12650,8 @@ async function fetchReports() {
     // Helper: Clean label for key-value display
     function cleanLabel(key) {
         return key.replace(/_/g, ' ')
-                  .replace(/-/g, ' ')
-                  .replace(/\b\w/g, l => l.toUpperCase());
+            .replace(/-/g, ' ')
+            .replace(/\b\w/g, l => l.toUpperCase());
     }
 
     // Helper: Extract rich structured clinical summary across all 5 forms
@@ -12642,7 +12881,7 @@ async function fetchReports() {
     }
 
     // Helper: Normalize and aggregate fields across all clinical assessments for the Germany Summary Sheet
-        // Helper: Normalize and aggregate fields across all clinical assessments for the Germany Summary Sheet
+    // Helper: Normalize and aggregate fields across all clinical assessments for the Germany Summary Sheet
     function getSummaryFields(child, assessments = []) {
         const s = extractAssessmentSummaries(child, assessments);
         const rData = s.raw?.rapid || {};
@@ -13419,7 +13658,7 @@ async function fetchReports() {
         `;
     }
 
-function printChildSummarySheet(child, assessments = []) {
+    function printChildSummarySheet(child, assessments = []) {
         if (!child) return;
         const sheetHtml = renderChildSummarySheetHtml(child, assessments);
         const printWin = window.open('', '_blank', 'width=950,height=850');
@@ -13479,8 +13718,8 @@ function printChildSummarySheet(child, assessments = []) {
         const ageStr = extractChildAgeString(child);
         const safeChildJson = JSON.stringify({ id: child.id, name: child.name, admission_no: child.admission_no || '', dob: child.dob, sex: child.sex, mobile: child.mobile }).replace(/"/g, '&quot;');
 
-        const statusBadgeText = summary.coreCount === 4 
-            ? '✓ 4/4 Core Complete' 
+        const statusBadgeText = summary.coreCount === 4
+            ? '✓ 4/4 Core Complete'
             : (summary.totalCount > 0 ? `${summary.coreCount}/4 Disciplines Done` : 'Pending Workup (0)');
         const statusBadgeBg = summary.coreCount === 4 ? '#dcfce7' : (summary.totalCount > 0 ? '#fef9c3' : '#fee2e2');
         const statusBadgeColor = summary.coreCount === 4 ? '#15803d' : (summary.totalCount > 0 ? '#a16207' : '#b91c1c');
@@ -13830,11 +14069,11 @@ function printChildSummarySheet(child, assessments = []) {
         const s = summary.speech;
         const prog = summary.progress;
 
-        const statusPill = summary.coreCount === 4 
+        const statusPill = summary.coreCount === 4
             ? '<span class="discipline-pill done">✓ Complete (4/4)</span>'
             : (summary.totalCount > 0 ? `<span class="discipline-pill" style="background:#fef9c3; color:#854d0e;">Partial (${summary.coreCount}/4)</span>` : '<span class="discipline-pill pending">Pending (0)</span>');
 
-        const admBadge = child.admission_no 
+        const admBadge = child.admission_no
             ? `<span class="adm-badge" style="font-size:0.75rem; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:3px; padding:1px 6px; margin-right:6px; font-weight:700;">${child.admission_no}</span>`
             : '';
 
@@ -13927,7 +14166,7 @@ function printChildSummarySheet(child, assessments = []) {
                 return;
             }
             const allChildren = await res.json();
-            
+
             // Respect staff role restrictions
             allSummaryChildrenList = allChildren.filter(c => matchesAgeFilter(c));
 
@@ -14297,7 +14536,7 @@ function printChildSummarySheet(child, assessments = []) {
         const ageYears = extractChildAge(child);
         const ageStr = ageYears ? `${ageYears} yrs` : (child.dob ? `DOB: ${child.dob}` : 'Age not specified');
         const admBadge = child.admission_no ? ` · ${child.admission_no}` : '';
-        
+
         nameEl.textContent = `Clinical Assessment Summary — ${child.name}`;
         subEl.textContent = `${child.sex || 'Child'} · ${ageStr} · Mobile: ${child.mobile || 'None'} · ID: #${child.id}${admBadge}`;
 
@@ -14444,7 +14683,7 @@ function printChildSummarySheet(child, assessments = []) {
                 return;
             }
             const allChildren = await res.json();
-            
+
             // Filter by active role permissions
             const filteredChildren = allChildren.filter(c => matchesAgeFilter(c));
             allSummaryChildrenList = filteredChildren;
@@ -14580,7 +14819,7 @@ function printChildSummarySheet(child, assessments = []) {
                     viewMatrix.style.display = 'none';
 
                     if (childPicker) {
-                        childPicker.innerHTML = allSummaryChildrenList.map(c => 
+                        childPicker.innerHTML = allSummaryChildrenList.map(c =>
                             `<option value="${c.id}">${c.name} (${c.admission_no || '#' + c.id})</option>`
                         ).join('');
 
@@ -14689,7 +14928,7 @@ function printChildSummarySheet(child, assessments = []) {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const cd = JSON.parse(btn.getAttribute('data-child-json').replace(/&quot;/g, '"'));
-                
+
                 // 1. Immediately close the All Children Matrix Modal
                 const allModal = document.getElementById('all-summary-modal');
                 if (allModal) {
@@ -14702,7 +14941,7 @@ function printChildSummarySheet(child, assessments = []) {
         });
     }
 
-        // ── Helper: Build Official Germany Summary Sheet PDF for a single child ──────
+    // ── Helper: Build Official Germany Summary Sheet PDF for a single child ──────
     function buildChildSummaryPdfDocument(doc, child, assessments = [], startOnNewPage = false) {
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
@@ -15405,7 +15644,7 @@ function printChildSummarySheet(child, assessments = []) {
         }
     }
 
-// ── Export Center-Wide Summary CSV (All Children, All Forms Together) ─────
+    // ── Export Center-Wide Summary CSV (All Children, All Forms Together) ─────
     function exportAllAssessmentsSummaryCsv(children = []) {
         if (!children || !children.length) {
             showToast('No child assessment records to export', true);
@@ -15477,7 +15716,7 @@ function printChildSummarySheet(child, assessments = []) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Center_Assessment_Summaries_${new Date().toISOString().slice(0,10)}.csv`;
+        a.download = `Center_Assessment_Summaries_${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -15694,7 +15933,7 @@ function printChildSummarySheet(child, assessments = []) {
         childEditModal.classList.add('show');
     }
 
-    document.getElementById('edit-child-dob')?.addEventListener('change', async function() {
+    document.getElementById('edit-child-dob')?.addEventListener('change', async function () {
         const val = this.value;
         if (!val) return;
         const curAgeInp = document.getElementById('edit-child-current-age');
@@ -15847,10 +16086,10 @@ function printChildSummarySheet(child, assessments = []) {
                     asd: '<span style="background:#ede9fe;color:#6d28d9;padding:3px 8px;border-radius:12px;font-weight:600;font-size:0.75rem;">Staff (ASD - All Ages)</span>'
                 };
                 const createdStr = u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN') : '-';
-                const deleteBtn = ['admin', 'staff', 'staff8', 'autism', 'asd'].includes(u.username) 
+                const deleteBtn = ['admin', 'staff', 'staff8', 'autism', 'asd'].includes(u.username)
                     ? '<span style="color:#94a3b8;font-size:0.8rem;">System Default</span>'
                     : `<button class="btn-delete-user btn-danger btn-sm" data-id="${u.id}" data-name="${u.username}" style="padding:3px 8px;font-size:0.8rem;background:var(--danger);color:white;border:none;border-radius:4px;cursor:pointer;">🗑️ Delete</button>`;
-                
+
                 return `<tr>
                     <td><strong>${u.full_name || u.username}</strong></td>
                     <td><code>${u.username}</code></td>

@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css?v=64">
+    <link rel="stylesheet" href="styles.css?v=65">
 </head>
 
 <body>
@@ -4521,6 +4521,7 @@
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                             <button type="button" id="btn-att-dash-group-therapy" class="btn-sm btn-primary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; cursor: pointer;">By Therapy</button>
+                            <button type="button" id="btn-att-dash-group-therapist" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #fff; cursor: pointer;">By Therapist</button>
                             <button type="button" id="btn-att-dash-group-slot" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #fff; cursor: pointer;">By Time Slot</button>
                             <button type="button" id="btn-att-dash-sess-pdf" class="btn-sm btn-primary" style="padding: 4px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; background: #5b21b6; border-color: #5b21b6; color: #fff; cursor: pointer;" title="Export Session-wise Attendance PDF (Daily, Weekly, Monthly, or Custom Date Range)">📄 Export Session PDF</button>
                             <button type="button" id="btn-att-dash-sess-view-full" class="btn-sm btn-secondary" style="padding: 4px 11px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; background: #eff6ff; color: #1e40af; border-color: #bfdbfe; cursor: pointer;">📝 Full Session Table ↗</button>
@@ -5617,23 +5618,6 @@
                                         <th style="padding: 10px 12px; color: #059669; min-width: 105px;">Current Age<br><span style="font-weight: 500; font-size: 0.72rem; color: #64748b;">(as of Today)</span></th>
                                         <th style="padding: 10px 12px; text-align: center;">Sex</th>
                                         <th style="padding: 10px 12px; text-align: center;">🩺 Consultation</th>
-                                        <th style="padding: 10px 12px; text-align: center;">👶 Child Dev</th>
-                                        <th style="padding: 10px 12px; text-align: center;">💪 Physio</th>
-                                        <th style="padding: 10px 12px; text-align: center;">🗣️ Speech</th>
-                                        <th style="padding: 10px 12px; text-align: center;">📈 Progress</th>
-                                        <th style="padding: 10px 12px; text-align: center;">Total Done</th>
-                                        <th style="padding: 10px 12px; text-align: center;">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="all-summary-tbody">
-                                    <!-- Populated by JS -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- 2. Germany Summary Sheets View -->
-                    <div id="all-summary-sheets-view" class="hidden"
                         style="overflow-y: auto; max-height: calc(92vh - 180px); padding-right: 6px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; gap: 10px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
@@ -5796,7 +5780,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="app.js?v=64"></script>
+    <script src="app.js?v=65"></script>
 </body>
 
 </html>
